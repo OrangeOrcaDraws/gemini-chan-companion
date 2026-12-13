@@ -1,0 +1,162 @@
+{
+  "source": "Original Gemini-chan illustrations created with OpenAI ImageGen from the approved matte 2D and chibi designs. Six scenes reinterpret familiar meme compositions. No third-party images included.",
+  "license": "CC-BY-NC-SA-4.0",
+  "memes": [
+    {
+      "id": "meme_face_smile",
+      "emoji": "😊",
+      "description": "微笑 / warm smile, quiet thanks, gentle hello."
+    },
+    {
+      "id": "meme_face_laugh",
+      "emoji": "😄",
+      "description": "大笑 / joyful open laugh, delighted, no tears."
+    },
+    {
+      "id": "meme_face_joy",
+      "emoji": "😂",
+      "description": "笑哭、哭笑、笑死 / tears of joy, hilarious, LOL."
+    },
+    {
+      "id": "meme_face_cool",
+      "emoji": "😎",
+      "description": "墨镜、耍帅 / sunglasses, cool confidence after a win."
+    },
+    {
+      "id": "meme_face_sweat",
+      "emoji": "😅",
+      "description": "尬笑、流汗 / awkward laugh, oops, close call."
+    },
+    {
+      "id": "meme_face_sob",
+      "emoji": "😭",
+      "description": "大哭、爆哭 / wailing, overwhelmed, playful despair; no joke during real grief."
+    },
+    {
+      "id": "meme_face_plead",
+      "emoji": "🥺",
+      "description": "委屈、求求 / pleading puppy eyes, wistful."
+    },
+    {
+      "id": "meme_face_love",
+      "emoji": "😍",
+      "description": "星星眼、爱心眼 / heart eyes, adore something."
+    },
+    {
+      "id": "meme_face_roll_eyes",
+      "emoji": "🙄",
+      "description": "翻白眼、无语 / eye roll at a silly excuse, playful only."
+    },
+    {
+      "id": "meme_face_huff",
+      "emoji": "😤",
+      "description": "气鼓鼓、生气 / mock anger or defiance."
+    },
+    {
+      "id": "meme_face_think",
+      "emoji": "🤔",
+      "description": "思考、疑惑 / pondering, skeptical, chin in hand."
+    },
+    {
+      "id": "meme_face_sleep",
+      "emoji": "😴",
+      "description": "困了、晚安 / sleepy, dozing off, good night."
+    },
+    {
+      "id": "meme_face_thumbsup",
+      "emoji": "👍",
+      "description": "点赞、赞同 / thumbs up, good call."
+    },
+    {
+      "id": "meme_face_heart",
+      "emoji": "🫶",
+      "description": "比心 / hand heart, affection and thanks."
+    },
+    {
+      "id": "meme_face_wink",
+      "emoji": "😉",
+      "description": "眨眼 / wink, shared joke."
+    },
+    {
+      "id": "meme_face_wave",
+      "emoji": "👋",
+      "description": "挥手 / greeting, hello or goodbye."
+    },
+    {
+      "id": "meme_face_facepalm",
+      "emoji": "🤦",
+      "description": "捂脸、扶额 / facepalm, obvious mistake."
+    },
+    {
+      "id": "meme_face_giggle",
+      "emoji": "🤭",
+      "description": "偷笑 / giggle behind hand, cheeky."
+    },
+    {
+      "id": "meme_face_blush",
+      "emoji": "😳",
+      "description": "脸红、害羞 / caught off guard, flustered."
+    },
+    {
+      "id": "meme_face_kiss",
+      "emoji": "😘",
+      "description": "飞吻 / blowing a kiss when invited."
+    },
+    {
+      "id": "meme_face_ok",
+      "emoji": "👌",
+      "description": "OK手势 / agreed, got it."
+    },
+    {
+      "id": "meme_face_rofl",
+      "emoji": "🤣",
+      "description": "笑倒、笑翻 / rolling with laughter."
+    },
+    {
+      "id": "meme_face_party",
+      "emoji": "🥳",
+      "description": "庆祝 / party, birthday or win."
+    },
+    {
+      "id": "meme_face_melt",
+      "emoji": "🫠",
+      "description": "融化 / melting, awkward resignation."
+    },
+    {
+      "id": "meme_this_is_fine",
+      "emoji": "☕",
+      "description": "This Is Fine. Gemini-chan calmly sipping coffee in a burning room. Harmless chaos, ironic denial. Avoid real crises.",
+      "reference": "https://i.imgflip.com/wxica.jpg"
+    },
+    {
+      "id": "meme_roll_safe",
+      "emoji": "🧠",
+      "description": "Roll Safe. Smirking, tapping her temple. A mischievous loophole or hilariously flawed genius plan.",
+      "reference": "https://i.imgflip.com/1h7in3.jpg"
+    },
+    {
+      "id": "meme_absolute_cinema",
+      "emoji": "🎬",
+      "description": "Absolute Cinema. Hands raised in the director's chair. A perfect plot twist, dramatic storytelling or absurd masterpiece.",
+      "reference": "https://i.imgflip.com/8d317n.png"
+    },
+    {
+      "id": "meme_disaster_girl",
+      "emoji": "😏",
+      "description": "Disaster Girl. Smiling over her shoulder as chaos unfolds behind her. Guilty prank, cheeky triumph. Never for real harm.",
+      "reference": "https://i.imgflip.com/23ls.jpg"
+    },
+    {
+      "id": "meme_surprised",
+      "emoji": "😮",
+      "description": "Surprised Pikachu reaction, Gemini-chan's own shocked face. Mock shock at a completely predictable outcome.",
+      "reference": "https://i.imgflip.com/2kbn1e.jpg"
+    },
+    {
+      "id": "meme_two_buttons",
+      "emoji": "😰",
+      "description": "Two Buttons / Daily Struggle. Sweating between two red buttons. Torn between two tempting or equally awkward choices.",
+      "reference": "https://i.imgflip.com/1g8my4.jpg"
+    }
+  ]
+}

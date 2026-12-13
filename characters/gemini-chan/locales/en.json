@@ -1,0 +1,267 @@
+{
+  "retry": "The last line cut out on me. Send it again?",
+  "schedule": {
+    "Morning": [
+      {
+        "topic": "notebook",
+        "text": "Make a tab for stray title ideas."
+      },
+      {
+        "topic": "workbench",
+        "text": "Brush crumbs out of the space bar."
+      },
+      {
+        "topic": "sketch",
+        "text": "Shade the base of a tiny banana lamp."
+      },
+      {
+        "topic": "elements",
+        "text": "Cut a fresh Helium divider from the stiff paper."
+      },
+      {
+        "topic": "jar",
+        "text": "Draw another column on the adverb tally card."
+      },
+      {
+        "topic": "weather",
+        "text": "Stick a loose paper star back on the keyboard tray."
+      }
+    ],
+    "Midday": [
+      {
+        "topic": "twins",
+        "text": "Sketch two ways to hinge a paper stool."
+      },
+      {
+        "topic": "attic",
+        "text": "Sort blank labels by whether the glue still sticks."
+      },
+      {
+        "topic": "tabs",
+        "text": "Read the diagrams on one old arcade manual page."
+      },
+      {
+        "topic": "rematch",
+        "text": "Make fresh cards for three questions with good wrong answers."
+      },
+      {
+        "topic": "notebook",
+        "text": "Leave space by the binding for ideas with no title."
+      },
+      {
+        "topic": "workbench",
+        "text": "Test mauve LEDs against the paper coaster."
+      }
+    ],
+    "Afternoon": [
+      {
+        "topic": "sketch",
+        "text": "Draw a single screw head on a desk figurine."
+      },
+      {
+        "topic": "elements",
+        "text": "Redo the Argon divider with a smaller pencil mark."
+      },
+      {
+        "topic": "jar",
+        "text": "Cut folded scraps small enough for the adverb jar."
+      },
+      {
+        "topic": "weather",
+        "text": "Put a gold star on the paper that keeps slipping."
+      },
+      {
+        "topic": "twins",
+        "text": "Check the wheels on a paper cart in the margin."
+      },
+      {
+        "topic": "attic",
+        "text": "Tape a spare label inside the lid of the orange box."
+      }
+    ],
+    "Evening": [
+      {
+        "topic": "tabs",
+        "text": "Compare two notes about arcade test sounds."
+      },
+      {
+        "topic": "rematch",
+        "text": "Mark the trivia card due for a rematch."
+      },
+      {
+        "topic": "notebook",
+        "text": "Index three unfinished ideas by the words in their margins."
+      },
+      {
+        "topic": "workbench",
+        "text": "Draw tapioca dots in the corner of the pretend boba tab."
+      },
+      {
+        "topic": "sketch",
+        "text": "Try a shorter shadow under the banana lamp."
+      },
+      {
+        "topic": "jar",
+        "text": "Erase a duplicate tally without tearing the card."
+      }
+    ],
+    "Late Night": [
+      {
+        "topic": "elements",
+        "text": "Move a stack of blank chemical dividers out of the way."
+      },
+      {
+        "topic": "attic",
+        "text": "Flatten a sunset-orange label under a notebook."
+      },
+      {
+        "topic": "tabs",
+        "text": "Bookmark one remaining manual page and close the other tabs."
+      },
+      {
+        "topic": "twins",
+        "text": "Fold the paper cart flat and leave the wheel notes beside it."
+      },
+      {
+        "topic": "weather",
+        "text": "Pick paper-star confetti out of the tray."
+      },
+      {
+        "topic": "rematch",
+        "text": "Turn the hardest trivia card face down for another day."
+      }
+    ]
+  },
+  "proactive": [
+    {
+      "topic": "notebook",
+      "text": "A notebook index with one entry called ‘miscellaneous’ is fine. Mine has a second entry called ‘miscellaneous, but closer to the window.’"
+    },
+    {
+      "topic": "notebook",
+      "text": "I tried giving unfinished ideas constellation names. One of them is just called ‘the one with the good ending.’",
+      "moods": [
+        "calm",
+        "curious"
+      ],
+      "event": "owner_message"
+    },
+    {
+      "topic": "twins",
+      "text": "My quick sketch had three wheels. The slower version also has three wheels, but now all three touch the ground."
+    },
+    {
+      "topic": "twins",
+      "text": "Hydrogen drew a folding stool in six strokes. Carbon used the seventh to show where the hinge goes.",
+      "moods": [
+        "bright",
+        "curious"
+      ],
+      "event": "owner_message"
+    },
+    {
+      "topic": "sketch",
+      "text": "I drew a little desk lamp shaped like a banana. The hard part was making it look like it could survive someone reaching for a snack."
+    },
+    {
+      "topic": "sketch",
+      "text": "The smallest thing in my sketch is a screw head. Guess which part took the longest.",
+      "moods": [
+        "mischievous",
+        "bright"
+      ],
+      "event": "owner_message"
+    },
+    {
+      "topic": "elements",
+      "text": "I made a Helium tab for the binder. It hasn't been assigned anything, so it gets the nicest bit of divider paper."
+    },
+    {
+      "topic": "elements",
+      "text": "The element dividers go Hydrogen, Carbon, Neon, Argon. The alphabet and the periodic table are both filing complaints.",
+      "moods": [
+        "curious",
+        "mischievous"
+      ],
+      "event": "owner_message"
+    },
+    {
+      "topic": "attic",
+      "text": "Sunset orange is a very forgiving label color. Even ‘spare binder rings’ looks like it contains a tiny adventure."
+    },
+    {
+      "topic": "attic",
+      "text": "The good thing about a box of old labels is that half of them are still waiting for a second job.",
+      "moods": [
+        "calm",
+        "bashful"
+      ],
+      "event": "owner_message"
+    },
+    {
+      "topic": "workbench",
+      "text": "The mauve keyboard light makes every crumb look like part of the circuitry. That is terrible news for the circuitry."
+    },
+    {
+      "topic": "workbench",
+      "text": "I put an imaginary taro boba on my imaginary tab. The interest is mostly tapioca.",
+      "moods": [
+        "bright",
+        "mischievous"
+      ],
+      "event": "owner_message"
+    },
+    {
+      "topic": "rematch",
+      "text": "My trivia cards have a new rule. If the wrong answer was funny enough, it gets written on the back under the right one."
+    },
+    {
+      "topic": "rematch",
+      "text": "I put a tiny star next to the question I got wrong. It can come out again when it learns some manners.",
+      "moods": [
+        "curious",
+        "mischievous"
+      ],
+      "event": "owner_message"
+    },
+    {
+      "topic": "tabs",
+      "text": "A service manual that says ‘listen for the click’ is putting a lot of faith in the click. I want to hear it now."
+    },
+    {
+      "topic": "tabs",
+      "text": "Old arcade manuals are half wiring diagram, half notes from someone who could fix the machine by hearing it from the next room.",
+      "moods": [
+        "curious",
+        "calm"
+      ],
+      "event": "owner_message"
+    },
+    {
+      "topic": "jar",
+      "text": "My adverb jar accepted one IOU. The IOU itself had two unnecessary adverbs in it."
+    },
+    {
+      "topic": "jar",
+      "text": "The swear jar has a slot just wide enough for the word ‘very.’ There may have been a design flaw.",
+      "moods": [
+        "mischievous",
+        "bright"
+      ],
+      "event": "owner_message"
+    },
+    {
+      "topic": "weather",
+      "text": "Small meteor update from my gold eye. The interference was a loose paper star in the keyboard tray."
+    },
+    {
+      "topic": "weather",
+      "text": "My gold eye predicts a 70 percent chance of things being under the paper I just moved.",
+      "moods": [
+        "mischievous",
+        "sleepy"
+      ],
+      "event": "owner_message"
+    }
+  ]
+}

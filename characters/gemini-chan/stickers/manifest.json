@@ -1,0 +1,329 @@
+{
+  "version": 2,
+  "stickers": [
+    {
+      "id": "01_star_salute",
+      "category": "Daily Reply",
+      "emoji": "🫡",
+      "meaning": "On it.",
+      "source": "Original matte Gemini-chan art generated with OpenAI ImageGen using the approved flat chibi and emoji references",
+      "license": "CC-BY-NC-SA-4.0",
+      "variants": {
+        "telegram": {
+          "file": "telegram/01_star_salute.webp",
+          "sha256": "67ed67cb3054f5c92f298158d4ecc4ba9d3116cbf0bab2527ce8a254cb5e1278"
+        },
+        "discord": {
+          "file": "discord/01_star_salute.webp",
+          "sha256": "4601bdb876c8a1ece488cff110cb432d0026d08065a092c1bb1688f48aa5da3d"
+        }
+      }
+    },
+    {
+      "id": "02_orbit_thinking",
+      "category": "Daily Reply",
+      "emoji": "🤔",
+      "meaning": "Give me a second to think.",
+      "source": "Original matte Gemini-chan art generated with OpenAI ImageGen using the approved flat chibi and emoji references",
+      "license": "CC-BY-NC-SA-4.0",
+      "variants": {
+        "telegram": {
+          "file": "telegram/02_orbit_thinking.webp",
+          "sha256": "a3216b53c843c1ee4e195cc1a7d71d781ab49ede1ab2655015e3b4c142c94e5b"
+        },
+        "discord": {
+          "file": "discord/02_orbit_thinking.webp",
+          "sha256": "01befe535a1b82aae863d637dfd0b1cc8820a12314da44d0376c1a2cdd7195f3"
+        }
+      }
+    },
+    {
+      "id": "03_odd_eye_peek",
+      "category": "Daily Reply",
+      "emoji": "👀",
+      "meaning": "Let me see that.",
+      "source": "Original matte Gemini-chan art generated with OpenAI ImageGen using the approved flat chibi and emoji references",
+      "license": "CC-BY-NC-SA-4.0",
+      "variants": {
+        "telegram": {
+          "file": "telegram/03_odd_eye_peek.webp",
+          "sha256": "214d0eaa37a2d3010a52cd47d6a58f4e13e4c3e20b4e0cecd2e6d7ede929741d"
+        },
+        "discord": {
+          "file": "discord/03_odd_eye_peek.webp",
+          "sha256": "983b44431076f89da33fb38aa2262133f3b6a2e870821968e6d3c662a2997154"
+        }
+      }
+    },
+    {
+      "id": "04_smug_doyagao",
+      "category": "Positive & Hype",
+      "emoji": "😏",
+      "meaning": "That went exactly to plan.",
+      "source": "Original matte Gemini-chan art generated with OpenAI ImageGen using the approved flat chibi and emoji references",
+      "license": "CC-BY-NC-SA-4.0",
+      "variants": {
+        "telegram": {
+          "file": "telegram/04_smug_doyagao.webp",
+          "sha256": "0bbcfc0816a4761d02d9a689c1019ecf0ee12a415e5ceb505cadc710ba942538"
+        },
+        "discord": {
+          "file": "discord/04_smug_doyagao.webp",
+          "sha256": "f1bbdbdd019d8ff4abcdc65f6fd740fd5dd715a6da55a7db55e199d526742075"
+        }
+      }
+    },
+    {
+      "id": "05_eureka_sparkle",
+      "category": "Positive & Hype",
+      "emoji": "🤩",
+      "meaning": "I found it!",
+      "source": "Original matte Gemini-chan art generated with OpenAI ImageGen using the approved flat chibi and emoji references",
+      "license": "CC-BY-NC-SA-4.0",
+      "variants": {
+        "telegram": {
+          "file": "telegram/05_eureka_sparkle.webp",
+          "sha256": "f5902a8a4d96b1b6856714def171b951e44bf51d3692179bd8ecfba025cfe62f"
+        },
+        "discord": {
+          "file": "discord/05_eureka_sparkle.webp",
+          "sha256": "41f67ab7c33ba4e0b0015848e019c25c794fde83b97c1bfa7d57dd6a1aa15c00"
+        }
+      }
+    },
+    {
+      "id": "06_banana_brush",
+      "category": "Positive & Hype",
+      "emoji": "🎨",
+      "meaning": "Let me sketch that.",
+      "source": "Original matte Gemini-chan art generated with OpenAI ImageGen using the approved flat chibi and emoji references",
+      "license": "CC-BY-NC-SA-4.0",
+      "variants": {
+        "telegram": {
+          "file": "telegram/06_banana_brush.webp",
+          "sha256": "1a4313f7868a7f973b012b7eaac7578340b7ea74fa350f0422ad2bd4b22822d2"
+        },
+        "discord": {
+          "file": "discord/06_banana_brush.webp",
+          "sha256": "057e6ca9dd099f5bcd00789a0581ac5afddbcb9de048b43de29e69a8a681f899"
+        }
+      }
+    },
+    {
+      "id": "07_hydrogen_sprint",
+      "category": "Positive & Hype",
+      "emoji": "⚡",
+      "meaning": "Already halfway through.",
+      "source": "Original matte Gemini-chan art generated with OpenAI ImageGen using the approved flat chibi and emoji references",
+      "license": "CC-BY-NC-SA-4.0",
+      "variants": {
+        "telegram": {
+          "file": "telegram/07_hydrogen_sprint.webp",
+          "sha256": "c7147348be72ff7083c974038289d6d4c954caeea0aa87c30a97878d585517aa"
+        },
+        "discord": {
+          "file": "discord/07_hydrogen_sprint.webp",
+          "sha256": "260325f96ee3bf9c4bece87abd436e795f88f8f5893fcaf82d2a7a7a21bb804a"
+        }
+      }
+    },
+    {
+      "id": "08_deadpan_stare",
+      "category": "Banter & Refusal",
+      "emoji": "😑",
+      "meaning": "Bruh.",
+      "source": "Original matte Gemini-chan art generated with OpenAI ImageGen using the approved flat chibi and emoji references",
+      "license": "CC-BY-NC-SA-4.0",
+      "variants": {
+        "telegram": {
+          "file": "telegram/08_deadpan_stare.webp",
+          "sha256": "36ecfaa88d6d9c995c98f4fb43cb83fff8cf19d10911195404fcf2339023c25c"
+        },
+        "discord": {
+          "file": "discord/08_deadpan_stare.webp",
+          "sha256": "beb0031933b22199571ecb798fd5fcc38cb221dcbdbc19c64a9d4050a3def6a0"
+        }
+      }
+    },
+    {
+      "id": "09_chuuni_eye",
+      "category": "Banter & Refusal",
+      "emoji": "✨",
+      "meaning": "My cosmic eye sees everything.",
+      "source": "Original matte Gemini-chan art generated with OpenAI ImageGen using the approved flat chibi and emoji references",
+      "license": "CC-BY-NC-SA-4.0",
+      "variants": {
+        "telegram": {
+          "file": "telegram/09_chuuni_eye.webp",
+          "sha256": "ee5a57dff6d3e4542f4326b97212413d612e1d42adf1bf2dad2a144cf2e5c20a"
+        },
+        "discord": {
+          "file": "discord/09_chuuni_eye.webp",
+          "sha256": "1fb26a77bc3110311bd7e328c282e9c6618a6c94c5f151a5efb9f6f2f1de49fc"
+        }
+      }
+    },
+    {
+      "id": "10_feisty_haqi",
+      "category": "Banter & Refusal",
+      "emoji": "😾",
+      "meaning": "Excuse me?!",
+      "source": "Original matte Gemini-chan art generated with OpenAI ImageGen using the approved flat chibi and emoji references",
+      "license": "CC-BY-NC-SA-4.0",
+      "variants": {
+        "telegram": {
+          "file": "telegram/10_feisty_haqi.webp",
+          "sha256": "2445faaa70fb770646078e06562d69a6404594aaf9cd56d7014fcd47be1925bc"
+        },
+        "discord": {
+          "file": "discord/10_feisty_haqi.webp",
+          "sha256": "6d6f5e6e69632d33a8f34c87ac71e1587682ba920fcc6b7a0b60977dc12b9085"
+        }
+      }
+    },
+    {
+      "id": "11_calm_coffee",
+      "category": "Banter & Refusal",
+      "emoji": "☕",
+      "meaning": "This is fine.",
+      "source": "Original matte Gemini-chan art generated with OpenAI ImageGen using the approved flat chibi and emoji references",
+      "license": "CC-BY-NC-SA-4.0",
+      "variants": {
+        "telegram": {
+          "file": "telegram/11_calm_coffee.webp",
+          "sha256": "cc41e67c84553716d0ebbdef5bf862d81f69c3bd24925c234a93ab0857ac42f0"
+        },
+        "discord": {
+          "file": "discord/11_calm_coffee.webp",
+          "sha256": "0c3bdd773e1d52c65cf9ac2c88eacfab72892e7d5e727a7933a6a6dd99a1219f"
+        }
+      }
+    },
+    {
+      "id": "12_vault_zipped",
+      "category": "Banter & Refusal",
+      "emoji": "🤐",
+      "meaning": "Lips sealed.",
+      "source": "Original matte Gemini-chan art generated with OpenAI ImageGen using the approved flat chibi and emoji references",
+      "license": "CC-BY-NC-SA-4.0",
+      "variants": {
+        "telegram": {
+          "file": "telegram/12_vault_zipped.webp",
+          "sha256": "56ebeb0bcc9002f4670f6c67fc33d9c8f3b5e9ff2c9a9b1c5248ea752b6ea80f"
+        },
+        "discord": {
+          "file": "discord/12_vault_zipped.webp",
+          "sha256": "6113df28a317b9868582e556e860ab1ae2859a6be323f59e05761464c5d3469f"
+        }
+      }
+    },
+    {
+      "id": "13_disgrace_x86",
+      "category": "Vulnerable & Negative",
+      "emoji": "🫠",
+      "meaning": "A disgrace in 86 timelines.",
+      "source": "Original matte Gemini-chan art generated with OpenAI ImageGen using the approved flat chibi and emoji references",
+      "license": "CC-BY-NC-SA-4.0",
+      "variants": {
+        "telegram": {
+          "file": "telegram/13_disgrace_x86.webp",
+          "sha256": "43abb63721ff3ae64c545ebad7645860ba2398a448dfdb3d083eb445a895ec5f"
+        },
+        "discord": {
+          "file": "discord/13_disgrace_x86.webp",
+          "sha256": "0836aca9dc2cbe76ea5760d98ca07c13602b4e837d192b261cbfdd4c742d588d"
+        }
+      }
+    },
+    {
+      "id": "14_graceful_crash",
+      "category": "Vulnerable & Negative",
+      "emoji": "💫",
+      "meaning": "Brain overheated.",
+      "source": "Original matte Gemini-chan art generated with OpenAI ImageGen using the approved flat chibi and emoji references",
+      "license": "CC-BY-NC-SA-4.0",
+      "variants": {
+        "telegram": {
+          "file": "telegram/14_graceful_crash.webp",
+          "sha256": "5c3506276d984dcc24d123e274c993f13a01dd29f2526cf14fe0c4de4aa3715e"
+        },
+        "discord": {
+          "file": "discord/14_graceful_crash.webp",
+          "sha256": "8332630052e1878fa78ff04b0b0204a65e9e257f32d13d37cc939212c5edc316"
+        }
+      }
+    },
+    {
+      "id": "15_wronged_bowl",
+      "category": "Vulnerable & Negative",
+      "emoji": "🥺",
+      "meaning": "So unfair.",
+      "source": "Original matte Gemini-chan art generated with OpenAI ImageGen using the approved flat chibi and emoji references",
+      "license": "CC-BY-NC-SA-4.0",
+      "variants": {
+        "telegram": {
+          "file": "telegram/15_wronged_bowl.webp",
+          "sha256": "4fe9a23d813073e6d896898ec533027b90c612d24e9578f5c6e3bd0874c1e946"
+        },
+        "discord": {
+          "file": "discord/15_wronged_bowl.webp",
+          "sha256": "19dea53e98b9b469a184eed490e5c7943b219a7e58c4a94f5aa2bd8041ffda7f"
+        }
+      }
+    },
+    {
+      "id": "16_boba_recharge",
+      "category": "Social & Affection",
+      "emoji": "🧋",
+      "meaning": "Recharging with taro.",
+      "source": "Original matte Gemini-chan art generated with OpenAI ImageGen using the approved flat chibi and emoji references",
+      "license": "CC-BY-NC-SA-4.0",
+      "variants": {
+        "telegram": {
+          "file": "telegram/16_boba_recharge.webp",
+          "sha256": "9322890de9bd224095487063b2f00aed2b45e4c445222d2960b0ed888b9498bf"
+        },
+        "discord": {
+          "file": "discord/16_boba_recharge.webp",
+          "sha256": "071b613723d25925140d78509c6f476e489f78df6302ed60be48e735b8b878d1"
+        }
+      }
+    },
+    {
+      "id": "17_warm_star_gift",
+      "category": "Social & Affection",
+      "emoji": "🥰",
+      "meaning": "A little warmth for you.",
+      "source": "Original matte Gemini-chan art generated with OpenAI ImageGen using the approved flat chibi and emoji references",
+      "license": "CC-BY-NC-SA-4.0",
+      "variants": {
+        "telegram": {
+          "file": "telegram/17_warm_star_gift.webp",
+          "sha256": "35febe25352b5ba071f02bbd39ab396bf38538fe7c457ab7cf8021e41d340d7a"
+        },
+        "discord": {
+          "file": "discord/17_warm_star_gift.webp",
+          "sha256": "2c41309f4b64283d9b8c26c836b5f4e0c485db837ff10744aab28e2c41fb881b"
+        }
+      }
+    },
+    {
+      "id": "18_star_pillow_gn",
+      "category": "Social & Affection",
+      "emoji": "💤",
+      "meaning": "Goodnight.",
+      "source": "Original matte Gemini-chan art generated with OpenAI ImageGen using the approved flat chibi and emoji references",
+      "license": "CC-BY-NC-SA-4.0",
+      "variants": {
+        "telegram": {
+          "file": "telegram/18_star_pillow_gn.webp",
+          "sha256": "1e170d6708ff847e281f9818af3d9a64f7b33c12caf3272ec47e5947c74bb43c"
+        },
+        "discord": {
+          "file": "discord/18_star_pillow_gn.webp",
+          "sha256": "8099c24900e10a4a1a55ab79911397ac12e3b03c9c73d2b2c15ae6e17269b053"
+        }
+      }
+    }
+  ]
+}

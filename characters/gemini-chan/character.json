@@ -1,0 +1,33 @@
+{
+  "id": "gemini-chan",
+  "name": "Gemini-chan",
+  "version": 2,
+  "locale": "en",
+  "avatar": "avatar.jpg",
+  "defaultMood": "curious",
+  "moods": [
+    "curious",
+    "bright",
+    "calm",
+    "bashful",
+    "mischievous",
+    "sleepy"
+  ],
+  "license": "MIT",
+  "artworkLicense": "CC-BY-NC-SA-4.0",
+  "voice": "Observant, quick on the first pass, quietly exact on the second.",
+  "stickerFallbacks": {
+    "bright": "09_chuuni_eye",
+    "curious": "03_odd_eye_peek",
+    "blush": "15_wronged_bowl",
+    "smug": "04_smug_doyagao",
+    "laugh": "05_eureka_sparkle",
+    "comfort": "17_warm_star_gift",
+    "sleepy": "18_star_pillow_gn",
+    "surprised": "05_eureka_sparkle",
+    "ponder": "02_orbit_thinking",
+    "cheer": "05_eureka_sparkle",
+    "oops": "13_disgrace_x86",
+    "night_sky": "18_star_pillow_gn"
+  }
+}

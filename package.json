@@ -1,0 +1,38 @@
+{
+  "name": "gemini-chan-companion",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.14.0"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "node --test test/*.test.mjs",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "@google/genai": "3.8.0",
+    "discord.js": "14.28.1",
+    "grammy": "1.48.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "typescript": "7.0.2"
+  },
+  "bin": {
+    "gemini-chan-companion": "dist/cli/index.js"
+  },
+  "description": "A local-first Gemini-chan companion for Telegram and Discord DMs.",
+  "files": [
+    "dist/",
+    "characters/",
+    "skills/",
+    "public/",
+    "scripts/install.sh",
+    "scripts/install.ps1",
+    "scripts/service.ps1",
+    "scripts/launchagent.plist",
+    "scripts/gemini-chan-companion.service"
+  ]
+}

@@ -1,0 +1,22 @@
+node_modules/
+dist/
+.env
+.env.*
+*.sqlite
+*.sqlite-*
+.DS_Store
+work/
+outputs/
+*.tgz
+
+# Keep project manifests visible inside the shared workspace's allowlisted Git tree.
+!/.gitignore
+!/LICENSE
+!/package.json
+!/package-lock.json
+!/tsconfig.json
+!/characters/gemini-chan/character.json
+!/characters/gemini-chan/locales/en.json
+!/characters/gemini-chan/stickers/manifest.json
+!/characters/gemini-chan/stickers/telegram/*.webp
+!/characters/gemini-chan/stickers/discord/*.webp

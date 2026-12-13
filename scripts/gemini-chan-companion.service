@@ -1,0 +1,14 @@
+[Unit]
+Description=Gemini-chan Companion
+After=network.target
+
+[Service]
+Type=simple
+ExecStart={{COMMAND}}
+Environment={{PATH}}
+Restart=always
+RestartSec=10
+UMask=0077
+
+[Install]
+WantedBy=default.target

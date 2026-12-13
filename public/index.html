@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gemini-chan Companion</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Gemini-chan <em>Companion</em></h1>
+      <p id="connection" role="status">Opening the setup page…</p>
+    </header>
+    <p id="notice" role="status"></p>
+    <div id="wizard" hidden>
+      <details id="engine-settings" class="engine">
+        <summary>
+          <span id="engine-status"></span>
+          <span id="engine-action" class="summary-action">Change engine</span>
+        </summary>
+        <form id="engine-form">
+          <label for="engine">AI engine</label>
+          <select id="engine">
+            <option value="acp">Antigravity CLI</option>
+            <option value="gemini-api">Gemini API</option>
+          </select>
+          <p id="agy-info" class="hint"></p>
+          <div id="gemini-settings" hidden>
+            <label for="key">Gemini API key</label>
+            <input id="key" type="password" autocomplete="off" spellcheck="false" maxlength="512">
+            <label for="model">Model</label>
+            <input id="model" list="models" maxlength="128" spellcheck="false">
+            <datalist id="models"></datalist>
+          </div>
+          <button type="submit">Save</button>
+        </form>
+        <div class="pref-toggle">
+          <label><input id="web-headlines" type="checkbox"> Allow read-only RSS headlines (optional)</label>
+          <p class="hint">Off by default. Fetches public RSS titles so Gemini-chan knows recent news. Risk: external headlines are untrusted web text (prompt-injection risk) and make periodic network requests.</p>
+        </div>
+      </details>
+
+      <section id="bot-step" aria-labelledby="platform-title">
+        <h2 id="platform-title">Step 1. Connect your bot</h2>
+        <p id="bot-connected" hidden></p>
+        <form id="platform-form">
+          <label for="platform">Chat platform</label>
+          <select id="platform">
+            <option value="telegram">Telegram</option>
+            <option value="discord">Discord</option>
+          </select>
+          <ol id="telegram-help">
+            <li>Open <a href="https://t.me/BotFather" target="_blank" rel="noopener noreferrer">@BotFather</a> and send <code>/newbot</code>. Choose a name and an <code>xxx_bot</code> username.</li>
+            <li>Copy the token BotFather sends you and paste it below.</li>
+            <li>Click <strong>Connect Telegram Bot</strong>.</li>
+          </ol>
+          <ol id="discord-help" hidden>
+            <li>Open the <a href="https://discord.com/developers/applications" target="_blank" rel="noopener noreferrer">Discord Developer Portal</a> and create a new application named <strong>Gemi-chan</strong>. Discord may reject names containing “Gemini”.</li>
+            <li>In its <strong>Bot</strong> tab, click <strong>Reset Token</strong> for the new bot. Copy the token and paste it below.</li>
+            <li>Click <strong>Connect Discord Bot</strong>.</li>
+          </ol>
+          <label for="token">Bot token</label>
+          <input id="token" type="password" required autocomplete="off" spellcheck="false" maxlength="512">
+          <button id="connect-bot" type="submit">Connect Telegram Bot</button>
+        </form>
+      </section>
+
+      <section id="pairing" class="card" aria-labelledby="pair-title" hidden>
+        <h2 id="pair-title">Step 2. Pair with your bot</h2>
+        <p class="hint">Pair your own account only. Any existing memories and diary in this profile will carry over.</p>
+        <div class="actions">
+          <a id="pair-link" class="primary" target="_blank" rel="noopener noreferrer"></a>
+          <button id="copy-bot" class="secondary" type="button">Copy Bot Link</button>
+        </div>
+        <p id="pin-instructions"></p>
+        <div class="actions">
+          <output id="pin" aria-label="Pairing PIN"></output>
+          <button id="copy-pin" class="secondary" type="button">Copy PIN</button>
+          <button id="regenerate" class="secondary" type="button" title="Regenerate PIN">New PIN</button>
+        </div>
+        <p id="pin-status" class="hint"></p>
+        <details>
+          <summary>Advanced pairing</summary>
+          <form id="manual-form">
+            <label for="sender">Your numeric User ID</label>
+            <input id="sender" required inputmode="numeric" pattern="[0-9]+" maxlength="20" autocomplete="off">
+            <button type="submit">Bind owner</button>
+          </form>
+        </details>
+      </section>
+
+      <section id="bound" class="card" aria-labelledby="bound-title" hidden>
+        <h2 id="bound-title"></h2>
+        <p id="finish-engine" hidden>Save your AI engine above to start chatting.</p>
+        <a id="chat-link" class="primary" target="_blank" rel="noopener noreferrer">Open Chat ↗</a>
+        <div class="actions sticker-status">
+          <span id="stickers" role="status"></span>
+          <button id="retry-stickers" class="secondary" type="button" hidden>Retry sticker sync</button>
+        </div>
+      </section>
+
+      <details id="connection-settings" hidden>
+        <summary>Connection / Unbind Owner</summary>
+        <p id="owner"></p>
+        <button id="reconnect" type="button" hidden>Reconnect saved bot</button>
+        <button id="unbind" class="secondary" type="button" hidden>Unbind owner</button>
+        <button id="change-bot" class="secondary" type="button" hidden>Change bot</button>
+      </details>
+
+      <details id="profile-settings" hidden>
+        <summary>Memory &amp; Diary Files</summary>
+        <div class="file-controls">
+          <label for="file">Profile file</label>
+          <select id="file">
+            <option>USER.md</option>
+            <option>DIARY.md</option>
+            <option>MEMORY.md</option>
+            <option>VOICE.md</option>
+          </select>
+          <button type="button" class="secondary" id="load-file">Open file</button>
+        </div>
+        <form id="editor" hidden>
+          <label for="content" id="content-label"></label>
+          <textarea id="content" rows="12" spellcheck="false"></textarea>
+          <button type="submit" id="save-file">Save changes</button>
+        </form>
+      </details>
+    </div>
+  </main>
+</body>
+</html>

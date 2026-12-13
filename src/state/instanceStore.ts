@@ -11,6 +11,7 @@ export type EngineConfig = { backend: 'acp' } | { backend: 'gemini-api'; model: 
 export type StickerStatus = { syncing: boolean; ready: number; total: number; error?: string };
 export type BotConfig = BotIdentity & { tokenRef: string };
 export type CompanionPreferences = { webHeadlines: boolean };
+export type UpdatePreferences = { automaticChecks: boolean; automaticInstall: boolean; dismissedVersion?: string };
 
 function readSettings(db: DatabaseSync): { engine?: EngineConfig; bot?: BotConfig } {
   const row = db.prepare('SELECT engine, bot FROM settings WHERE singleton=1').get();
@@ -79,6 +80,13 @@ export class InstanceStore {
             web_headlines INTEGER NOT NULL DEFAULT 0
           );
           INSERT OR IGNORE INTO preferences(singleton, web_headlines) VALUES(1, 0);
+          CREATE TABLE IF NOT EXISTS update_preferences (
+            singleton INTEGER PRIMARY KEY CHECK(singleton=1),
+            automatic_checks INTEGER NOT NULL DEFAULT 1,
+            automatic_install INTEGER NOT NULL DEFAULT 0,
+            dismissed_version TEXT
+          );
+          INSERT OR IGNORE INTO update_preferences(singleton) VALUES(1);
         `);
       } catch (error) {
         db.close();
@@ -102,6 +110,17 @@ export class InstanceStore {
   setPreferences(prefs: CompanionPreferences): void {
     this.db.prepare(`INSERT INTO preferences (singleton, web_headlines) VALUES (1, ?)
       ON CONFLICT(singleton) DO UPDATE SET web_headlines=excluded.web_headlines`).run(Number(Boolean(prefs.webHeadlines)));
+  }
+
+  updatePreferences(): UpdatePreferences {
+    const row = this.db.prepare('SELECT automatic_checks, automatic_install, dismissed_version FROM update_preferences WHERE singleton=1').get();
+    return { automaticChecks: Boolean(row?.automatic_checks), automaticInstall: Boolean(row?.automatic_install),
+      dismissedVersion: typeof row?.dismissed_version === 'string' ? row.dismissed_version : undefined };
+  }
+
+  setUpdatePreferences(prefs: UpdatePreferences): void {
+    this.db.prepare('UPDATE update_preferences SET automatic_checks=?, automatic_install=?, dismissed_version=? WHERE singleton=1')
+      .run(Number(prefs.automaticChecks), Number(prefs.automaticInstall), prefs.dismissedVersion ?? null);
   }
 
   setEngine(config: EngineConfig): void {

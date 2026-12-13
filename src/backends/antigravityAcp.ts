@@ -192,7 +192,7 @@ class AcpSession {
     const init = await this.#request('initialize', {
       protocolVersion: 1,
       clientCapabilities: {},
-      clientInfo: { name: 'gemini-chan-companion', version: '0.1.0' },
+      clientInfo: { name: 'gemini-chan-companion', version: '0.1.1' },
     }, signal);
     if (!record(init) || init.protocolVersion !== 1 || !record(init.agentInfo)
       || !isSupportedAgyVersion(init.agentInfo.version)) throw new AcpVersionError();

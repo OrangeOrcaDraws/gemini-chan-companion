@@ -75,6 +75,46 @@ const stickerErrors = {
   STICKER_VIDEO_NOWEBM: 'Telegram rejected the sticker format.',
 };
 
+function renderUpdates(update) {
+  if (!update) return;
+  const { currentVersion, automaticChecks, automaticInstall, available, dismissed, phase, error, checkedAt, installedVersion } = update;
+  const checking = phase === 'checking';
+  const installing = phase === 'installing';
+  const installable = Boolean(available?.installable);
+  const banner = installing || (available && !dismissed) || installedVersion;
+  const status = installing ? 'Installing the update…' : error
+    || (checking ? 'Checking GitHub for updates…'
+      : installedVersion ? `Version ${installedVersion} is installed. It will take effect the next time Companion starts.`
+      : available ? `Version ${available.version} is available.`
+      : checkedAt ? 'You’re up to date.' : 'Check GitHub for the latest version.');
+  get('update-banner').hidden = !banner;
+  get('update-heading').textContent = installedVersion && !available ? 'Update installed' : 'Companion update available';
+  get('update-banner-status').textContent = status;
+  get('update-version').textContent = `Running version ${currentVersion}`;
+  get('update-status').textContent = status;
+  get('automatic-checks').checked = automaticChecks;
+  get('automatic-install').checked = automaticInstall;
+  get('automatic-install').disabled = !update.canInstall || !automaticChecks;
+  const checks = 'By default, Companion checks GitHub at startup and once a day. With auto-install off, Companion can notify your paired chat once per version.';
+  const install = update.canInstall
+    ? 'Installed updates take effect the next time Companion starts.'
+    : 'For this installation, update manually from GitHub Releases.';
+  const preview = update.previewChannel ? ' This version also receives preview releases.' : '';
+  get('update-help').textContent = `${checks} ${install}${preview}`;
+  get('check-updates').disabled = Boolean(phase);
+  get('update-now').hidden = !installable;
+  get('update-from-settings').hidden = !installable;
+  get('update-now').disabled = Boolean(phase);
+  get('update-from-settings').disabled = Boolean(phase);
+  get('update-later').hidden = !available || installing;
+  for (const id of ['update-release', 'update-settings-release']) {
+    const release = get(id);
+    release.hidden = !available || (id === 'update-release' && installable);
+    if (available) release.href = available.url;
+    else release.removeAttribute('href');
+  }
+}
+
 async function refresh() {
   const id = ++refreshId;
   const next = await request('/api/status');
@@ -105,6 +145,7 @@ async function refresh() {
   get('agy-info').textContent = state.agy ? 'Antigravity CLI detected on this computer.'
     : 'Install and sign in to the official Antigravity CLI to use this engine.';
   if (get('web-headlines')) get('web-headlines').checked = Boolean(state.preferences?.webHeadlines);
+  renderUpdates(state.updates);
 
   const discord = bot?.platform === 'discord';
   const platform = discord ? 'Discord' : 'Telegram';
@@ -175,8 +216,22 @@ function action(element, event, run, success) {
     } finally {
       button.disabled = false;
       busy = false;
+      renderUpdates(state?.updates);
     }
   });
+}
+
+if (get('check-updates')) {
+  action(get('check-updates'), 'click', () => request('/api/updates/check', {}));
+  action(get('update-now'), 'click', () => request('/api/updates/install', {}));
+  action(get('update-from-settings'), 'click', () => request('/api/updates/install', {}));
+  action(get('update-later'), 'click', () => request('/api/updates/dismiss', { version: state.updates.available.version }));
+  const saveUpdates = () => request('/api/updates/preferences', {
+    automaticChecks: get('automatic-checks').checked,
+    automaticInstall: get('automatic-checks').checked && get('automatic-install').checked,
+  });
+  action(get('automatic-checks'), 'change', saveUpdates);
+  action(get('automatic-install'), 'change', saveUpdates);
 }
 
 get('engine').addEventListener('change', engineFields);

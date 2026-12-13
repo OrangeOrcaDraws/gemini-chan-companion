@@ -59,6 +59,10 @@ async function body(req: IncomingMessage): Promise<Record<string, unknown>> {
 
 export async function startSetupServer(service: CompanionService, port = 3847, now = Date.now) {
   if (!Number.isInteger(port) || port < 0 || port > 65535) throw new SetupError('Choose a valid local port.');
+  // Serve the same wizard files for this process even if an update is installed on disk.
+  const files = new Map([...STATIC].map(([path, asset]) => [path, {
+    type: asset.type, bytes: readFileSync(new URL(`../../public/${asset.file}`, import.meta.url)),
+  }]));
   const initialTicket = randomToken();
   let ticket: string | undefined = initialTicket;
   let ticketExpiry = 0;
@@ -97,11 +101,10 @@ export async function startSetupServer(service: CompanionService, port = 3847, n
     const target = req.url ?? '';
     if (!target.startsWith('/') || target.startsWith('//')) throw denied();
     const path = target.split('?')[0];
-    if (req.method === 'GET' && STATIC.has(path)) {
-      const asset = STATIC.get(path)!;
-      const bytes = readFileSync(new URL(`../../public/${asset.file}`, import.meta.url));
+    const asset = files.get(path);
+    if (req.method === 'GET' && asset) {
       res.writeHead(200, { 'Content-Type': asset.type });
-      res.end(bytes);
+      res.end(asset.bytes);
       return;
     }
     if (req.method !== 'GET' && req.method !== 'POST') throw new SetupError('Method not allowed.', 405);
@@ -133,6 +136,10 @@ export async function startSetupServer(service: CompanionService, port = 3847, n
     switch (path) {
       case '/api/engine': await service.setEngine(data.backend, data.model, data.key); break;
       case '/api/preferences': await service.setPreferences(data.webHeadlines); break;
+      case '/api/updates/check': service.checkUpdates(); break;
+      case '/api/updates/install': service.installUpdate(); break;
+      case '/api/updates/dismiss': service.dismissUpdate(data.version); break;
+      case '/api/updates/preferences': service.setUpdatePreferences(data.automaticChecks, data.automaticInstall); break;
       case '/api/platform': await service.setBot(data.platform, data.token); break;
       case '/api/reconnect': await service.reconnect(); break;
       case '/api/stickers/sync': service.syncStickers(); break;

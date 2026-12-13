@@ -15,6 +15,15 @@
     </header>
     <p id="notice" role="status"></p>
     <div id="wizard" hidden>
+      <section id="update-banner" class="card update-banner" aria-labelledby="update-heading" hidden>
+        <h2 id="update-heading"></h2>
+        <p id="update-banner-status" role="status"></p>
+        <div class="actions">
+          <button id="update-now" type="button">Install update</button>
+          <a id="update-release" class="primary" target="_blank" rel="noopener noreferrer" hidden>Open GitHub Release ↗</a>
+          <button id="update-later" type="button" class="secondary">Later</button>
+        </div>
+      </section>
       <details id="engine-settings" class="engine">
         <summary>
           <span id="engine-status"></span>
@@ -100,6 +109,20 @@
           <button id="retry-stickers" class="secondary" type="button" hidden>Retry sticker sync</button>
         </div>
       </section>
+
+      <details id="update-settings">
+        <summary>Software updates</summary>
+        <p id="update-version"></p>
+        <p id="update-status" class="hint" role="status"></p>
+        <label class="update-option"><input id="automatic-checks" type="checkbox"> Check for updates automatically</label>
+        <label class="update-option"><input id="automatic-install" type="checkbox"> Install updates automatically</label>
+        <p id="update-help" class="hint"></p>
+        <div class="actions">
+          <button id="check-updates" class="secondary" type="button">Check for updates</button>
+          <button id="update-from-settings" type="button" hidden>Install update</button>
+          <a id="update-settings-release" target="_blank" rel="noopener noreferrer" hidden>Open GitHub Release ↗</a>
+        </div>
+      </details>
 
       <details id="connection-settings" hidden>
         <summary>Connection / Unbind Owner</summary>

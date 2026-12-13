@@ -12,6 +12,7 @@ import { redact } from '../dist/core/text.js';
 import { CompanionService } from '../dist/setup/service.js';
 import { startSetupServer } from '../dist/setup/server.js';
 import { SecretStore } from '../dist/state/secretStore.js';
+import { InstanceStore } from '../dist/state/instanceStore.js';
 
 const ENGINE_KEY = 'fake-gemini-key-not-for-output';
 const BOT_KEY = 'fake-telegram-token-not-for-output';
@@ -140,6 +141,40 @@ test('loopback wizard enforces Host, exact Origin, same-origin fetch, media type
   assert.equal((await post('/api/stickers/sync', {}, { 'X-CSRF-Token': '' })).status, 403);
   assert.equal((await post('/api/stickers/sync', {}, { Cookie: '' })).status, 401);
   assert.equal((await post('/api/stickers/sync', {})).status, 409);
+});
+
+test('update preferences and dismissals persist, and update actions require the local session', async (t) => {
+  let calls = 0;
+  const { authenticate, req, dir, service } = await setup(t, undefined, {
+    updateFetcher: async () => {
+      calls++;
+      return Response.json([{ tag_name: 'v12.0.0', draft: false, prerelease: false, assets: [] }]);
+    },
+  });
+  const { post, get } = await authenticate();
+  assert.equal((await req('/api/updates/check', { method: 'POST', data: {} })).status, 403);
+  assert.equal((await post('/api/updates/check', {}, { Cookie: '' })).status, 401);
+  assert.equal((await post('/api/updates/check', {}, { 'X-CSRF-Token': '' })).status, 403);
+  assert.equal((await get('/api/updates/check')).status, 404);
+  const defaults = (await get('/api/status')).json().updates;
+  assert.equal(defaults.automaticChecks, true);
+  assert.equal(defaults.automaticInstall, false);
+  assert.equal((await post('/api/updates/preferences', { automaticChecks: false, automaticInstall: true })).status, 400);
+  assert.equal((await post('/api/updates/preferences', { automaticChecks: false, automaticInstall: false })).status, 200);
+  assert.equal(calls, 0);
+  assert.equal((await post('/api/updates/check', {})).status, 200);
+  const available = (await get('/api/status')).json().updates.available;
+  assert.equal(available.version, '12.0.0');
+  assert.equal(available.installable, false);
+  assert.equal((await post('/api/updates/install', {})).status, 409);
+  assert.equal((await post('/api/updates/dismiss', { version: '0.1.0' })).status, 409);
+  assert.equal((await post('/api/updates/dismiss', { version: available.version })).status, 200);
+  assert.equal((await get('/api/status')).json().updates.dismissed, true);
+  await service.close();
+  const restarted = new InstanceStore(dir);
+  try {
+    assert.deepEqual(restarted.updatePreferences(), { automaticChecks: false, automaticInstall: false, dismissedVersion: '12.0.0' });
+  } finally { restarted.close(); }
 });
 
 test('bootstrap ticket and established session expire', async (t) => {
@@ -278,6 +313,10 @@ test('CLI starts isolated setup, reports status, rejects duplicate start and can
     const [code] = await once(child, 'close');
     return { code, output };
   }
+  const store = new InstanceStore(dir);
+  try { store.setUpdatePreferences({ automaticChecks: false, automaticInstall: false }); }
+  finally { store.close(); }
+
   child = cli(['start', '--port', '0']);
   closed = once(child, 'close');
   // The test body reports launch errors. Keep cleanup from leaving a rejected promise unobserved.

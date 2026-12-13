@@ -20,6 +20,8 @@ import { type Binding, ProactiveScheduler, SLOT_MS } from '../proactive/schedule
 import { type BotConfig, type EngineConfig, InstanceStore } from '../state/instanceStore.js';
 import { type EditableFile, ProfileStore } from '../state/profileStore.js';
 import { SecretStore, secretDirectory } from '../state/secretStore.js';
+import { UpdateManager } from './updates.js';
+import { notifyUpdate } from './updateNotice.js';
 
 const MESSAGES = {
   connection: 'Could not complete the platform request. Check your bot connection and token.',
@@ -80,6 +82,8 @@ export function unbindOffline(dataDir?: string): void {
 
 export class CompanionService {
   readonly #instance: InstanceStore;
+  readonly #updates: UpdateManager;
+  #startedUpdates = false;
   readonly #vault: SecretStore;
   readonly #makeEngine: EngineFactory;
   readonly #makeAdapter: AdapterFactory;
@@ -114,6 +118,7 @@ export class CompanionService {
   readonly #detectAgy: () => Promise<boolean>;
   readonly #bubbleDelay: (nextBubble: string) => number;
   #stickers?: readonly StickerAsset[];
+  readonly #stickerCache = new Map<Platform, readonly StickerAsset[]>();
   #stickerTask?: { abort: AbortController; done: Promise<void> };
   #stickerError?: string;
   #typing?: AbortController;
@@ -123,7 +128,7 @@ export class CompanionService {
     dataDir?: string; vault?: SecretStore; createEngine?: EngineFactory; createAdapter?: AdapterFactory;
     detectAgy?: () => Promise<boolean>;
     log?: (message: string) => void; onDisconnect?: () => void; now?: () => number; random?: () => number; timezone?: string;
-    bubbleDelay?: (nextBubble: string) => number;
+    bubbleDelay?: (nextBubble: string) => number; updateFetcher?: typeof fetch;
   } = {}) {
     this.#now = options.now ?? Date.now;
     this.#detectAgy = options.detectAgy ?? (() => resolveAgy(undefined, childEnvironment()).then(() => true, () => false));
@@ -136,6 +141,13 @@ export class CompanionService {
     this.#makeAdapter = options.createAdapter ?? defaultAdapter;
     this.#log = options.log ?? (() => {});
     this.#onDisconnect = options.onDisconnect;
+    try {
+      this.#updates = new UpdateManager({ dataDir: this.#instance.root, store: this.#instance,
+        log: this.#log, fetcher: options.updateFetcher });
+    } catch (error) {
+      this.#instance.close();
+      throw error;
+    }
     for (const secret of [process.env.GEMINI_API_KEY, process.env.GOOGLE_API_KEY,
       process.env.TELEGRAM_BOT_TOKEN, process.env.DISCORD_BOT_TOKEN]) if (secret) this.#knownSecrets.add(secret);
   }
@@ -227,8 +239,50 @@ export class CompanionService {
       pairing: owner || !this.#connected ? undefined : this.#pair?.display(),
       stickers: this.#stickerStatus(),
       preferences: this.#instance.preferences(),
+      updates: this.#updates.status(),
       issues: [...this.#issues].map((issue) => MESSAGES[issue]),
     };
+  }
+
+  startUpdates(notify: boolean): void {
+    if (this.#stopping) return;
+    this.#startedUpdates = notify;
+    this.#updates.start(() => this.#notifyUpdate());
+  }
+
+  checkUpdates(): void {
+    void this.#updates.check().then(() => this.#notifyUpdate());
+  }
+
+  installUpdate(): void {
+    if (!this.#updates.install()) throw new SetupError('Check for an installable update first.', 409);
+  }
+
+  dismissUpdate(version: unknown): void {
+    if (typeof version !== 'string' || !this.#updates.dismiss(version)) {
+      throw new SetupError('This update is no longer available.', 409);
+    }
+  }
+
+  setUpdatePreferences(automaticChecks: unknown, automaticInstall: unknown): void {
+    if (typeof automaticChecks !== 'boolean' || typeof automaticInstall !== 'boolean'
+      || (automaticInstall && !automaticChecks)) throw new SetupError('Choose valid update preferences.');
+    this.#updates.setPreferences(automaticChecks, automaticInstall);
+  }
+
+  #notifyUpdate(): void {
+    if (this.#stopping || !this.#startedUpdates) return;
+    const info = this.#updates.status();
+    if (!info.automaticChecks || info.automaticInstall || info.dismissed || !info.available) return;
+    void this.#run(async () => {
+      const update = this.#updates.status();
+      const adapter = this.#adapter;
+      if (adapter && this.#connected && update.automaticChecks && !update.automaticInstall && !update.dismissed && update.available) {
+        const epoch = this.#epoch;
+        await notifyUpdate(this.#instance, update.available.version, adapter, (owner) => this.#canSend(owner, epoch),
+          this.#now(), this.#timezone);
+      }
+    }).catch(() => {});
   }
 
   setPreferences(webHeadlines: unknown): Promise<void> {
@@ -523,7 +577,11 @@ export class CompanionService {
     const epoch = this.#epoch;
     if (!adapter || !this.#canSend(owner, epoch)) return;
     try {
-      this.#stickers ??= loadStickers(owner.platform, undefined, () => this.#report('assets'));
+      this.#stickers = this.#stickerCache.get(owner.platform);
+      if (!this.#stickers) {
+        this.#stickers = loadStickers(owner.platform, undefined, () => this.#report('assets'));
+        this.#stickerCache.set(owner.platform, this.#stickers);
+      }
       adapter.loadLocalAssets?.(this.#stickers, this.#character.memes);
     } catch { this.#report('assets'); }
     if (welcome) {
@@ -717,6 +775,7 @@ export class CompanionService {
     const runReminders = () => {
       if (this.#stopping) return;
       void this.tickReminders();
+      this.#notifyUpdate();
       this.#reminderTimer = setTimeout(runReminders, 60_000 - (this.#now() % 60_000));
     };
     runReminders();
@@ -906,6 +965,7 @@ export class CompanionService {
   async #shutdown(): Promise<void> {
     this.#stopping = true;
     this.#avatarLifetime.abort();
+    const updates = this.#updates.close();
     clearTimeout(this.#timer);
     clearTimeout(this.#reminderTimer);
     this.#paused = true;
@@ -917,6 +977,7 @@ export class CompanionService {
       await this.#disconnect();
       await this.#closeEngine();
     } finally {
+      await updates;
       try { this.#profile?.close(); } finally { this.#instance.close(); }
     }
   }

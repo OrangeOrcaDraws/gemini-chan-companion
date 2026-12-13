@@ -112,6 +112,7 @@ async function runService(dataDir: string | undefined, port: string | undefined,
     const initializing = service.initialize().then(() => {
       if (managed && !service.status().connected) throw new CliError('Background service could not connect its configured bot.');
       if (proactive) service.startProactive();
+      service.startUpdates(proactive);
     });
     initializing.catch(() => stop());
     await shutdown;

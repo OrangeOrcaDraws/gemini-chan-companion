@@ -52,3 +52,7 @@ a { color: var(--accent); font-weight: 650; text-underline-offset: 0.16em; }
 output { font: 700 clamp(1.7rem, 6vw, 2.4rem)/1.2 ui-monospace, monospace; letter-spacing: 0.08em; }
 .sticker-status { margin-top: 0.8rem; color: var(--dim); }
 ::selection { background: #d3c9f3; color: var(--ink); }
+
+.update-banner { border-color: var(--accent); }
+.update-option { display: flex; align-items: center; gap: 0.5rem; }
+.update-option input { width: auto; accent-color: var(--accent); }

@@ -11,13 +11,13 @@
 Chat with Gemini-chan in **Telegram or Discord**. She keeps a notebook on your computer, can pick up a conversation later, and sometimes texts first. Each installation pairs with one person on one platform.
 
 - **Memory you can edit.** Read her diary, correct a detail, or see what she kept after a night of “Dreaming.”
-- **Check-ins and reminders.** Ask her to remind you about something, or let her bring up an unfinished conversation on her own.
+- **She can text first.** Ask her to remind you about something, or let her bring up an unfinished conversation on her own.
 - **48 reactions.** 18 stickers, 24 everyday expressions and 6 meme scenes. Most conversations work just fine with words.
 - **Two engines.** Use your signed-in Antigravity CLI or provide a Gemini API key. Keep your computer awake, online and running the app to receive messages.
 
-[Download the beta](https://github.com/OrangeOrcaDraws/gemini-chan-companion/releases/tag/v0.1.0) · [Manual setup](#manual-setup) · [How your data is used](#what-stays-on-your-computer)
+[Download the beta](https://github.com/OrangeOrcaDraws/gemini-chan-companion/releases) · [Manual setup](#manual-setup) · [How your data is used](#what-stays-on-your-computer)
 
-**v0.1.0 public beta.** Tested locally on macOS. Windows, Linux and live Gemini API feedback are welcome. When reporting an issue, include your OS, Node version and the step that failed. Keep tokens, private chats, profile files and setup links out of reports.
+**Public beta.** Tested locally on macOS. Windows, Linux and live Gemini API feedback are welcome. When reporting an issue, include your OS, Node version and the step that failed. Keep tokens, private chats, profile files and setup links out of reports.
 
 ## One-Sentence Install with Your AI Agent (Recommended)
 
@@ -31,18 +31,26 @@ Your agent opens the local wizard, handles the platform's setup screens, and pai
 
 ## Manual setup
 
-You’ll need Node.js 22.14 or newer and a bot token. Download `gemini-chan-companion-0.1.0.tgz` from this project's GitHub Releases. Open a terminal in the download folder and run the commands below in step 2. Use a dedicated bot so another integration cannot compete for its messages.
+You’ll need Node.js 22.14 or newer and a bot token. Download `gemini-chan-companion-0.1.1.tgz` from this project's GitHub Releases. Open a terminal in the download folder and run the commands below in step 2. Use a dedicated bot so another integration cannot compete for its messages.
 
 1. **Get a bot token.** For Telegram, use `/newbot` in [@BotFather](https://t.me/BotFather). For Discord, create an application named **Gemi-chan** in the [Discord Developer Portal](https://discord.com/developers/applications), open **Bot**, and click **Reset Token**. Discord may reject names containing “Gemini”.
 2. **Open setup.** Run the command below. The wizard opens in your browser from an interactive terminal. You can also open the printed link within five minutes. If Antigravity CLI is installed, the app selects it automatically. Otherwise, add a Gemini API key. Choose your chat platform and connect your bot.
 3. **Pair in a DM.** In Telegram, click **Open & Pair in 1 Click**, then tap **Start** in your new bot’s chat. In Discord, invite the bot to your private server, open its profile, and DM it the six-digit PIN. The official bot avatar syncs on connection, and all 18 original stickers sync in the background after pairing.
 
 ```sh
-npm install -g ./gemini-chan-companion-0.1.0.tgz
+npm install -g ./gemini-chan-companion-0.1.1.tgz
 gemini-chan-companion setup
 ```
 
 On Windows, use Command Prompt. If the global npm directory is not writable or is missing from PATH, use the per-user installer below. From a source checkout, run `npm ci`, `npm run build`, `npm test` and `npm pack` to produce the same named archive.
+
+## Software updates
+
+Already on v0.1.0? That version predates the updater. Install a newer release once using the same install method and npm prefix. Stop the running app first. If you use the background service, uninstall the service before upgrading and install it again afterward. Keep the same data directory to preserve pairing and memory.
+
+**Automatic checks are on. Automatic installation is off.** While running, Companion checks the public [GitHub releases](https://github.com/OrangeOrcaDraws/gemini-chan-companion/releases) daily. A new version appears in the local setup page. Your paired chat can also get one notice per version during daytime with a public release link. Ignoring the notice leaves your current installation running.
+
+Click **Install update** or **Later**. Later hides the banner for that version, even across restarts. You can still install it from **Software updates** on your computer. That section also lets you check manually and change either preference. During the 0.x beta, checks include preview releases. The app verifies the release archive against GitHub’s SHA-256 digest before installing with npm. The new version takes effect on the next restart. Source checkouts and linked development copies require manual updates. Keep custom character edits outside the npm package, since reinstalling replaces packaged files.
 
 ## Pick an engine
 
@@ -53,16 +61,16 @@ On Windows, use Command Prompt. If the global npm directory is not writable or i
 
 Antigravity mode starts the unmodified local `agy acp --stdio` client under the verified sandbox policy with a dedicated empty working directory. The app rejects tool permissions and accepts stable CLI releases in the 1.5 series from 1.5.27 onward. Your sign-in stays with the official CLI. Each turn uses a fresh ACP session with a limited local conversation history to keep late replies separate.
 
-Gemini API mode calls the official Developer API and reuses a stable system prompt within each chat session for implicit caching. Google determines whether a request gets a cache hit. Check your account for current API pricing, credits and spending limits. Antigravity mode uses your existing Antigravity allowance and requires no separate Gemini API key. Usage limits and any additional charges depend on your plan and account settings.
+Antigravity uses your [existing allowance](https://antigravity.google/docs/plans/) and requires no separate API key. Free accounts get a weekly quota. To save that quota, select Gemini API instead. Eligible Google AI Pro and Ultra members can [claim monthly Google Cloud credits](https://developers.google.com/profile/help/benefits) and apply them to the billing account linked to their API project. [Prepay accounts](https://aistudio.google.com/docs/billing#cloud-credits-prepay) need a positive prepaid balance. API usage may incur charges.
 
 ## Keep her running
 
-After pairing, stop setup with **Ctrl+C** and run `gemini-chan-companion start` to chat and enable local check-ins while the terminal is open. Alternatively, for a per-user install, run the installer from a source checkout after building the archive above. It opens setup for you.
+After pairing, stop setup with **Ctrl+C** and run `gemini-chan-companion start` to chat and let her start conversations while the terminal is open. Alternatively, for a per-user install, run the installer from a source checkout after building the archive above. It opens setup for you.
 
 | OS | Install and open setup | Background service |
 | --- | --- | --- |
-| macOS or Linux | `sh scripts/install.sh ./gemini-chan-companion-0.1.0.tgz` | macOS LaunchAgent or Linux `systemd --user` |
-| Windows | `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install.ps1 ./gemini-chan-companion-0.1.0.tgz` | Task Scheduler at your sign-in, using your existing session |
+| macOS or Linux | `sh scripts/install.sh ./gemini-chan-companion-0.1.1.tgz` | macOS LaunchAgent or Linux `systemd --user` |
+| Windows | `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install.ps1 ./gemini-chan-companion-0.1.1.tgz` | Task Scheduler at your sign-in, using your existing session |
 
 The installers print the full command for enabling the background service after pairing. If your installation is on PATH, use these commands directly.
 
@@ -74,9 +82,9 @@ gemini-chan-companion doctor
 
 The service starts at sign-in and runs without an open terminal. To reopen the wizard, run `gemini-chan-companion service uninstall`, run `setup`, and reinstall the service after closing setup. Uninstalling the service preserves your configuration, pairing, and notebook.
 
-Check-ins use your computer’s time zone, stay quiet between 11 p.m. and 8 a.m., and compose context-aware messages from recent chat and diary entries (with automatic fallback to local templates). After two unanswered check-ins, Gemini-chan waits 48 hours; a new message from you resets the pause. Reminders are stored in SQLite and checked every minute while the app runs. Sleep, outages or model delays can delay or prevent delivery. Nightly idle "Dreaming" consolidates and deduplicates `MEMORY.md`, `DIARY.md`, and `VOICE.md` without modifying core `SOUL.md` (stop the running app before using `gemini-chan-companion dream --backend acp` manually).
+Messages she initiates use your computer’s time zone, stay quiet between 11 p.m. and 8 a.m., and compose context-aware messages from recent chat and diary entries (with automatic fallback to local templates). After two unanswered messages, Gemini-chan waits 48 hours; a new message from you resets the pause. Reminders are stored in SQLite and checked every minute while the app runs. Sleep, outages or model delays can delay or prevent delivery. Nightly idle "Dreaming" consolidates and deduplicates `MEMORY.md`, `DIARY.md`, and `VOICE.md` without modifying core `SOUL.md` (stop the running app before using `gemini-chan-companion dream --backend acp` manually).
 
-**Read-only RSS headlines** are off by default. If enabled in Engine Settings, the app fetches up to six titles from Hacker News and BBC Technology on demand for chats and check-ins. It caches results for one hour. The titles are untrusted external text and can increase model input usage. There is no separate model call to fetch them or scheduled daily news digest.
+**Read-only RSS headlines** are off by default. If enabled in Engine Settings, the app fetches up to six titles from Hacker News and BBC Technology on demand for replies and messages she initiates. It caches results for one hour. The titles are untrusted external text and can increase model input usage. There is no separate model call to fetch them or scheduled daily news digest.
 
 ## What stays on your computer
 
@@ -84,7 +92,7 @@ Check-ins use your computer’s time zone, stay quiet between 11 p.m. and 8 a.m.
 - Unbinding keeps your local memories, notes and diary. The next paired account will use them. Only pair your own accounts. For someone else, use a separate OS account or choose a new private directory with `setup --data-dir PATH` and use the same path for subsequent commands.
 - Each installation accepts DMs from one paired owner on one selected platform. You can regenerate an expired PIN in the wizard or use the advanced manual pairing option.
 - Bot tokens and API keys live in the private credential store. Windows protects them with current-user DPAPI. `doctor` checks permissions without printing credentials.
-- The selected chat platform receives your chat messages. The selected engine receives the messages and companion context needed for replies. The schedule and timing decisions run locally. Check-ins, reminder wording and nightly memory consolidation can send conversation excerpts and notes to your selected model even when you are away. These requests may use quota or incur API charges.
+- The selected chat platform receives your chat messages. The selected engine receives the messages and companion context needed for replies. The schedule and timing decisions run locally. Messages she initiates, reminder wording and nightly memory consolidation can send conversation excerpts and notes to your selected model even when you are away. These requests may use quota or incur API charges.
 
 ## Character pack layout
 
@@ -97,7 +105,7 @@ The built-in pack lives in `characters/gemini-chan/`. Use its structure when bui
 | `SOUL.md` and `INNER.md` | Voice, backstory, and rules for when to use them |
 | `SEED_DIARY.md` | Fictional notes copied when a new profile is created |
 | `SUFFIX.md` | Shared reply and action format |
-| `locales/en.json` | English fallback replies, daily activity pools and check-in templates |
+| `locales/en.json` | English fallback replies, daily activity pools and conversation starters |
 | `memes/manifest.json` | Local faces and meme scenes with emoji fallbacks and usage hints |
 | `stickers/manifest.json` | Sticker IDs, meanings, emoji fallbacks and optional licensed WebP variants |
 

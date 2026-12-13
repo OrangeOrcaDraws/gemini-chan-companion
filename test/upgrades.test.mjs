@@ -15,9 +15,12 @@ import { SecretStore } from '../dist/state/secretStore.js';
 import { block } from './fixtures/actions.mjs';
 import { character, store } from './fixtures/profile.mjs';
 
-function folder(t) {
+function folder(t, close) {
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'companion-upgrades-')));
-  t.after(() => rmSync(root, { recursive: true, force: true }));
+  t.after(async () => {
+    await close?.();
+    rmSync(root, { recursive: true, force: true });
+  });
   return root;
 }
 
@@ -206,7 +209,8 @@ test('splitChatBubbles and formatChatBubble split natural 2-4 bubble replies wit
 });
 
 test('CompanionService delivers multi-bubble replies sequentially with typing between bubbles', async (t) => {
-  const root = folder(t);
+  let service;
+  const root = folder(t, () => service?.close());
   const vault = new SecretStore(join(root, 'vault'));
   const tokenRef = vault.save('fake-token-bubbles-test');
   const identity = { platform: 'discord', botId: '100000000000000001' };
@@ -220,7 +224,7 @@ test('CompanionService delivers multi-bubble replies sequentially with typing be
 
   const events = [];
   let onEvent;
-  const service = new CompanionService({
+  service = new CompanionService({
     dataDir: root, vault, now: () => now, timezone: 'UTC', random: () => 0,
     bubbleDelay: () => 0,
     createEngine: () => ({
@@ -247,7 +251,6 @@ test('CompanionService delivers multi-bubble replies sequentially with typing be
       loadLocalAssets() {},
     }),
   });
-  t.after(() => service.close());
 
   await service.initialize();
   onEvent({ ...route, eventId: 'evt-bubble-1', receivedAt: now, text: '晚上吃什么' });
@@ -264,12 +267,12 @@ test('CompanionService delivers multi-bubble replies sequentially with typing be
 });
 
 test('Dream retries incomplete batches in order, including a short final batch, with redaction', async (t) => {
-  const profile = store(folder(t));
+  let engine;
+  const profile = store(folder(t, () => engine?.close()));
   const now = new Date('2026-12-14T03:30:00Z');
-  const engine = new CompanionEngine(profile, character, {
+  engine = new CompanionEngine(profile, character, {
     model: 'fixture', async generate() { return { finish: 'complete', text: 'ok' }; },
   }, { backendId: "acp", bindingGeneration: 7, now: () => now, timezone: 'UTC' });
-  t.after(() => engine.close());
   for (let i = 1; i <= 32; i++) {
     await engine.turn({ turnId: 'turn-' + i, text: 'private ' + i, bindingGeneration: 7 });
   }

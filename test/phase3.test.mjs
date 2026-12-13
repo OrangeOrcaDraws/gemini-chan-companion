@@ -19,9 +19,12 @@ import { character, store } from './fixtures/profile.mjs';
 
 const HOUR = 2 * SLOT_MS;
 const instant = (iso) => Date.parse(iso);
-function folder(t) {
+function folder(t, close) {
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'companion-phase3-')));
-  t.after(() => rmSync(root, { recursive: true, force: true }));
+  t.after(() => {
+    close?.();
+    rmSync(root, { recursive: true, force: true });
+  });
   return root;
 }
 
@@ -70,9 +73,9 @@ test('fresh-pack prefix clears 4096 and stays byte-identical across midnight and
 });
 
 test('schedule never repeats an activity within three local days and survives restart and gaps', (t) => {
-  const dir = folder(t);
-  let profile = store(dir);
-  t.after(() => profile.close());
+  let profile;
+  const dir = folder(t, () => profile?.close());
+  profile = store(dir);
   const previous = [];
   const first = instant('2026-11-01T05:30:00Z');
   for (let index = 0; index < 9; index++) {
@@ -95,8 +98,8 @@ test('schedule never repeats an activity within three local days and survives re
 });
 
 function probabilityFixture(t, { start, zone = 'UTC', random = 0, templates = character.proactiveTemplates } = {}) {
-  const profile = store(folder(t));
-  t.after(() => profile.close());
+  let profile;
+  profile = store(folder(t, () => profile?.close()));
   const binding = { generation: 1, boundAt: start - 7 * HOUR };
   let now = start;
   let rolls = 0;

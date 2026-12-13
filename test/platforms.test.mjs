@@ -37,9 +37,12 @@ const abortWait = (signal) => new Promise((_, reject) => {
   else signal.addEventListener('abort', () => reject(signal.reason), { once: true });
 });
 
-function scratch(t) {
+function scratch(t, close) {
   const dir = realpathSync(mkdtempSync(join(tmpdir(), 'companion-platforms-')));
-  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  t.after(async () => {
+    await close?.();
+    rmSync(dir, { recursive: true, force: true });
+  });
   return dir;
 }
 
@@ -400,7 +403,10 @@ test('Telegram sends the official JPEG as a multipart upload through Node fetch'
 
 function avatarFixture(t, platform) {
   const api = platform === 'telegram' ? telegramApi() : discordApi();
-  const dir = scratch(t);
+  const services = [];
+  const dir = scratch(t, async () => {
+    for (const service of services) await service.close();
+  });
   const vault = new SecretStore(join(dir, 'fake-secrets'));
   const avatar = loadCharacter().avatar;
   const uploads = [];
@@ -412,7 +418,7 @@ function avatarFixture(t, platform) {
         ? new TelegramAdapter(key, opts, api)
         : new DiscordAdapter(key, opts, api.makeClient),
     });
-    t.after(() => service.close());
+    services.push(service);
     return service;
   };
   api.state.uploadAvatar = async (bytes) => {
@@ -633,7 +639,8 @@ test('both adapters reconcile all 18 bundled stickers, with Discord preferring t
 });
 
 test('local PNG memes are available to both adapters and share the sticker cooldown', async (t) => {
-  const dir = scratch(t);
+  let stop;
+  const dir = scratch(t, () => stop?.());
   for (const child of ['locales', 'stickers', 'memes']) mkdirSync(join(dir, child));
   for (const name of ['character.json', 'SOUL.md', 'INNER.md', 'SUFFIX.md', 'SEED_DIARY.md', 'locales/en.json', 'stickers/manifest.json']) {
     copyFileSync(new URL(name, pack), join(dir, name));
@@ -689,7 +696,9 @@ test('local PNG memes are available to both adapters and share the sticker coold
   const tg = new TelegramAdapter(token, options(), telegram);
   const dc = new DiscordAdapter(token, options(), discord.makeClient);
   const db = openProfileDb(join(dir, 'sessions.sqlite'));
-  t.after(async () => { await Promise.all([tg.stop(), dc.stop()]); db.close(); });
+  stop = async () => {
+    try { await Promise.all([tg.stop(), dc.stop()]); } finally { db.close(); }
+  };
   for (const [adapter, platform] of [[tg, 'telegram'], [dc, 'discord']]) {
     await adapter.start(() => {});
     adapter.loadLocalAssets([], character.memes);

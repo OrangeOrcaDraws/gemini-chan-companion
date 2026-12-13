@@ -19,14 +19,22 @@ export function secretDirectory(root: string): string {
 // The executable and command are fixed. Only stdin carries the path and DPAPI input.
 const WINDOWS_SCRIPT = String.raw`
 $ErrorActionPreference = 'Stop'
+$stage = 10
 try {
+  [Console]::InputEncoding = [Text.Encoding]::UTF8
   $req = [Console]::In.ReadToEnd() | ConvertFrom-Json
   $me = [System.Security.Principal.WindowsIdentity]::GetCurrent().User
   $sections = [System.Security.AccessControl.AccessControlSections]'Access, Owner'
-  function Verify-Private($path) {
+  function Get-PrivateItem($path) {
+    $script:stage = 11
     $item = Get-Item -LiteralPath $path -Force
     if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Invalid path' }
-    $acl = Get-Acl -LiteralPath $path
+    return $item
+  }
+  function Verify-Private($path) {
+    $item = Get-PrivateItem $path
+    $script:stage = 12
+    $acl = $item.GetAccessControl($sections)
     $rules = $acl.GetAccessRules($true, $true, [System.Security.Principal.SecurityIdentifier])
     if ($acl.GetOwner([System.Security.Principal.SecurityIdentifier]).Value -ne $me.Value -or
         !$acl.AreAccessRulesProtected -or $rules.Count -ne 1 -or
@@ -34,34 +42,45 @@ try {
         $rules[0].FileSystemRights -ne 'FullControl') { throw 'Invalid ACL' }
   }
   function Set-Private($path, $directory) {
-    $acl = Get-Acl -LiteralPath $path
+    $item = Get-PrivateItem $path
+    $script:stage = 13
+    $acl = $item.GetAccessControl($sections)
     $inheritance = if ($directory) { 'OICI' } else { '' }
     $acl.SetSecurityDescriptorSddlForm("O:$($me.Value)D:P(A;$($inheritance);FA;;;$($me.Value))", $sections)
-    Set-Acl -LiteralPath $path -AclObject $acl
+    $item.SetAccessControl($acl)
     Verify-Private $path
   }
   if ($req.op -eq 'directory') { Set-Private $req.path $true; exit 0 }
   if ($req.op -eq 'verify') { Verify-Private $req.path; exit 0 }
+  $stage = 14
   Add-Type -AssemblyName System.Security
   $scope = [System.Security.Cryptography.DataProtectionScope]::CurrentUser
   if ($req.op -eq 'write') {
     $inputBytes = [Convert]::FromBase64String($req.data)
     $cipher = [System.Security.Cryptography.ProtectedData]::Protect($inputBytes, $null, $scope)
     Verify-Private ([IO.Path]::GetDirectoryName($req.path))
+    $stage = 15
     $stream = [IO.File]::Open($req.path, 'CreateNew', 'Write', 'None')
     $stream.Dispose()
     Set-Private $req.path $false
+    $stage = 15
     $stream = [IO.File]::Open($req.path, 'Open', 'Write', 'None')
     try { $stream.Write($cipher, 0, $cipher.Length); $stream.Flush($true) } finally { $stream.Dispose() }
   } elseif ($req.op -eq 'read') {
     Verify-Private $req.path
+    $stage = 15
     $cipher = [IO.File]::ReadAllBytes($req.path)
     if ($cipher.Length -gt 16384) { throw 'Invalid secret size' }
+    $stage = 14
     $plain = [System.Security.Cryptography.ProtectedData]::Unprotect($cipher, $null, $scope)
     [Console]::Write([Convert]::ToBase64String($plain))
   } else { throw 'Invalid operation' }
-} catch { exit 1 }
+} catch { exit $stage }
 `;
+
+const WINDOWS_FAILURE_STAGES: Record<number, string> = {
+  10: 'request', 11: 'path', 12: 'ACL verification', 13: 'ACL update', 14: 'DPAPI', 15: 'file I/O',
+};
 
 function windows(op: string, path: string, data?: string): string {
   const system = process.env.SystemRoot ?? 'C:\\Windows';
@@ -70,8 +89,10 @@ function windows(op: string, path: string, data?: string): string {
       ['-NoLogo', '-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(WINDOWS_SCRIPT, 'utf16le').toString('base64')],
       { input: JSON.stringify({ op, path, data }), encoding: 'utf8', timeout: 15_000, maxBuffer: 32_768, windowsHide: true,
         stdio: ['pipe', 'pipe', 'ignore'] }).trim();
-  } catch {
-    throw new Error('Windows could not protect or open the private secret store');
+  } catch (error) {
+    const status = (error as { status?: number })?.status;
+    const stage = status === undefined ? undefined : WINDOWS_FAILURE_STAGES[status];
+    throw new Error('Windows could not protect or open the private secret store' + (stage ? ` (${stage})` : ''));
   }
 }
 

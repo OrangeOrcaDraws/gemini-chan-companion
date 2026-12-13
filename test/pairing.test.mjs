@@ -9,16 +9,19 @@ import { SecretStore } from '../dist/state/secretStore.js';
 
 const bot = { platform: 'telegram', botId: '1234567', link: 'https://t.me/test_bot', tokenRef: 'fixture' };
 const route = { platform: bot.platform, botId: bot.botId, senderId: '123456', dmId: '123456' };
-const temp = (t) => {
+const temp = (t, close) => {
   const dir = mkdtempSync(join(tmpdir(), 'companion-pairing-'));
-  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  t.after(() => {
+    close?.();
+    rmSync(dir, { recursive: true, force: true });
+  });
   return dir;
 };
 
 function fixture(t) {
-  const dir = temp(t);
-  const store = new InstanceStore(dir);
-  t.after(() => store.close());
+  let store;
+  const dir = temp(t, () => store?.close());
+  store = new InstanceStore(dir);
   store.setBot(bot);
   let now = 1_000_000;
   let seq = 0;
@@ -128,4 +131,25 @@ test('Unix secret store uses exclusive private files, forbids wide permissions a
   assert.throws(() => new SecretStore(join(dir, 'linked')).save('different-token'), /symbolic links/);
   chmodSync(path, 0o755);
   assert.throws(() => vault.save('different-token'), /private data directory/);
+});
+
+test('Windows secret store round-trips DPAPI on a Unicode path and rejects an inherited ACL', {
+  skip: process.platform !== 'win32',
+}, (t) => {
+  const dir = temp(t);
+  const path = join(dir, '私有凭据');
+  const vault = new SecretStore(path);
+  const secret = 'fake-private-key-18';
+  const ref = vault.save(secret);
+  const file = join(path, ref);
+  const protectedBytes = readFileSync(file);
+  assert.ok(!protectedBytes.includes(Buffer.from(secret)));
+  assert.equal(new SecretStore(path).read(ref), secret);
+  vault.verifyPermissions(ref);
+  assert.deepEqual(vault.pairingKey(), new SecretStore(path).pairingKey());
+
+  const copyRef = '01020304-0000-0000-0000-010203040506';
+  writeFileSync(join(path, copyRef), protectedBytes);
+  assert.throws(() => vault.verifyPermissions(copyRef), /ACL verification/);
+  assert.throws(() => vault.read(copyRef), /ACL verification/);
 });

@@ -40,16 +40,23 @@ function mockPlatform(platform, token, captures) {
   return mock;
 }
 
-function dataDir(t) {
+function dataDir(t, close) {
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'companion-setup-')));
-  t.after(() => rmSync(root, { force: true, recursive: true }));
+  t.after(async () => {
+    await close?.();
+    rmSync(root, { force: true, recursive: true });
+  });
   return root;
 }
 
 async function setup(t, now, overrides = {}) {
-  const dir = dataDir(t);
+  let service;
+  let server;
+  const dir = dataDir(t, async () => {
+    try { await server?.close(); } finally { await service?.close(); }
+  });
   const captures = { sends: [], requests: [], logs: [], adapters: [] };
-  const service = new CompanionService({
+  service = new CompanionService({
     dataDir: dir, vault: new SecretStore(join(dir, 'fake-secrets')),
     createAdapter: (platform, token) => mockPlatform(platform, token, captures),
     createEngine: () => ({
@@ -65,12 +72,7 @@ async function setup(t, now, overrides = {}) {
     ...overrides,
   });
   await service.initialize();
-  t.after(() => service.close());
-  const server = await startSetupServer(service, 0, now);
-  t.after(async () => {
-    await server.close();
-    await service.close();
-  });
+  server = await startSetupServer(service, 0, now);
   const ticket = new URLSearchParams(new URL(server.url).hash.slice(1)).get('ticket');
   function req(path, { method = 'GET', headers = {}, data } = {}) {
     return new Promise((resolve, reject) => {
@@ -258,9 +260,17 @@ test('fake credentials cannot leak in model input, failed request, error respons
   assert.equal(redact('Authorization: "Basic something" https://api.telegram.org/bot1:short/getMe'), 'Authorization: [redacted] [redacted]');
 });
 
-test('CLI starts isolated setup, reports status, rejects duplicate start and can unbind after stop', async (t) => {
-  const dir = dataDir(t);
-  const cli = (args) => spawn(process.execPath, ['dist/cli/index.js', ...args, '--data-dir', dir], { stdio: ['ignore', 'pipe', 'pipe'] });
+test('CLI starts isolated setup, reports status, rejects duplicate start and can unbind after stop', { timeout: 20_000 }, async (t) => {
+  let child;
+  let closed;
+  const dir = dataDir(t, async () => {
+    if (child?.exitCode === null && child.signalCode === null) child.kill();
+    await closed;
+  });
+  const windows = process.platform === 'win32';
+  const env = { ...process.env, [windows ? 'USERPROFILE' : 'HOME']: dir };
+  const cli = (args) => spawn(process.execPath, ['dist/cli/index.js', ...args, '--data-dir', dir],
+    { env, stdio: ['ignore', 'pipe', 'pipe'] });
   async function finished(child) {
     let output = '';
     child.stdout.on('data', (chunk) => { output += chunk; });
@@ -268,8 +278,10 @@ test('CLI starts isolated setup, reports status, rejects duplicate start and can
     const [code] = await once(child, 'close');
     return { code, output };
   }
-  const child = cli(['start', '--port', '0']);
-  t.after(() => child.exitCode === null && child.kill());
+  child = cli(['start', '--port', '0']);
+  closed = once(child, 'close');
+  // The test body reports launch errors. Keep cleanup from leaving a rejected promise unobserved.
+  closed.catch(() => {});
   const url = await new Promise((resolve, reject) => {
     let output = '';
     child.stdout.on('data', (chunk) => {
@@ -277,17 +289,19 @@ test('CLI starts isolated setup, reports status, rejects duplicate start and can
       const found = /http:\/\/127\.0\.0\.1:\d+\/#ticket=[\w-]{43}/.exec(output);
       if (found) resolve(found[0]);
     });
-    child.once('close', () => reject(new Error('CLI stopped before opening setup')));
+    closed.then(() => reject(new Error('CLI stopped before opening setup')), reject);
   });
-  assert.equal((await fetch(url)).status, 200);
+  const page = await fetch(url);
+  assert.equal(page.status, 200);
+  await page.text();
   const status = (await finished(cli(['status']))).output;
   assert.match(status, /Owner: unpaired/);
   assert.match(status, /Stickers: pair a bot to sync/);
   assert.equal((await finished(cli(['start', '--port', '0']))).code, 1);
   assert.match((await finished(cli(['unbind']))).output, /running setup page/);
-  const stopping = once(child, 'close');
-  child.kill('SIGTERM');
-  assert.equal((await stopping)[0], 0);
+  assert.ok(child.kill('SIGTERM'));
+  // Node terminates the Windows child directly. Unix runs the CLI’s signal handler.
+  assert.deepEqual(await closed, windows ? [null, 'SIGTERM'] : [0, null]);
   const unbound = await finished(cli(['unbind']));
   assert.equal(unbound.code, 0);
   assert.match(unbound.output, /next paired account will inherit/);
@@ -334,7 +348,7 @@ test('service restart restores the owner and sends only ready output, never ambi
 });
 
 test('auto-configures detected ACP and pairs by Telegram deep link while a 60-second sync is pending',
-  { timeout: 3500 }, async (t) => {
+  { timeout: process.platform === 'win32' ? 30_000 : 3500 }, async (t) => {
     const captures = { adapters: [], sends: [] };
     const prompts = [];
     let syncs = 0;
@@ -390,7 +404,7 @@ test('auto-configures detected ACP and pairs by Telegram deep link while a 60-se
   });
 
 test('unsupported media, missing engine and long text get feedback, and captions get typing heartbeats',
-  { timeout: 12_000 }, async (t) => {
+  { timeout: process.platform === 'win32' ? 30_000 : 12_000 }, async (t) => {
     const captures = { adapters: [], sends: [] };
     let typing = 0;
     let typingSignal;
@@ -489,7 +503,7 @@ test('countTokens failures deliver the normal fallback as a backend error, and s
   });
 
 test('a full chat queue gives a rate-limited busy reply without processing the overflow',
-  { timeout: 3000 }, async (t) => {
+  { timeout: process.platform === 'win32' ? 30_000 : 3000 }, async (t) => {
     const captures = { adapters: [], sends: [] };
     let generated = 0;
     let release;

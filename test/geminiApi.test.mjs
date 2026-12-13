@@ -95,3 +95,19 @@ test('the installed SDK shapes both requests for the official Gemini Developer A
   assert.equal(requests[1].body.systemInstruction.parts[0].text, input.prefix);
   assert.equal(requests[1].body.tools, undefined);
 });
+
+test('Gemini sends ordered JPEGs with the current caption only', async () => {
+  const calls = [];
+  const provider = new GeminiAPIProvider('fake', undefined, { models: { async generateContent(request) {
+    calls.push(request.contents);
+    return { candidates: [{ finishReason: 'STOP', content: { parts: [{ text: 'OK' }] } }] };
+  } } });
+  const images = [Buffer.from('frame one'), Buffer.from('frame two')];
+  await provider.generate({ ...input, images });
+  await provider.generate(input);
+  assert.deepEqual(calls[0].at(-1).parts, [{ text: input.latest }, ...images.map(bytes => ({
+    inlineData: { mimeType: 'image/jpeg', data: bytes.toString('base64') },
+  }))]);
+  assert.ok(!JSON.stringify(calls[0].slice(0, -1)).includes('inlineData'));
+  assert.ok(!JSON.stringify(calls[1]).includes('inlineData'));
+});

@@ -57,6 +57,7 @@ class AcpSession {
   readonly #sessionIds = new Set<string>();
   #prompted = false;
   #frames = 0;
+  #supportsImages = false;
   #frame: Buffer[] = [];
   #frameBytes = 0;
   #chunks: string[] = [];
@@ -114,7 +115,8 @@ class AcpSession {
 
   #send(frame: object): void {
     const line = JSON.stringify({ jsonrpc: '2.0', ...frame }) + '\n';
-    if (Buffer.byteLength(line) > FRAME_LIMIT || this.child.stdin.destroyed || this.child.stdin.writableEnded) {
+    // Four bounded attachments add at most 2.82 MiB of base64. Keep inbound limits unchanged.
+    if (Buffer.byteLength(line) > 4 * FRAME_LIMIT || this.child.stdin.destroyed || this.child.stdin.writableEnded) {
       throw new Error('Unable to send ACP frame');
     }
     this.child.stdin.write(line);
@@ -196,6 +198,8 @@ class AcpSession {
     }, signal);
     if (!record(init) || init.protocolVersion !== 1 || !record(init.agentInfo)
       || !isSupportedAgyVersion(init.agentInfo.version)) throw new AcpVersionError();
+    const caps = init.agentCapabilities;
+    this.#supportsImages = record(caps) && record(caps.promptCapabilities) && caps.promptCapabilities.image === true;
     this.version = String(init.agentInfo.version);
     await this.#newSession(signal, forceModelSelection);
   }
@@ -227,7 +231,8 @@ class AcpSession {
     }
   }
 
-  async prompt(text: string, signal?: AbortSignal): Promise<GenerateResult> {
+  async prompt(text: string, signal?: AbortSignal, images: readonly Buffer[] = []): Promise<GenerateResult> {
+    if (images.length && !this.#supportsImages) return { finish: 'error', text: '' };
     // ACP message chunks identify the session, but need not identify the prompt.
     // A fresh session keeps late output from a completed prompt out of the next reply.
     if (this.#prompted) await this.#newSession(signal);
@@ -236,7 +241,9 @@ class AcpSession {
     this.#replyBytes = 0;
     this.#active = true;
     const result = await this.#request('session/prompt', {
-      sessionId: this.sessionId, prompt: [{ type: 'text', text }],
+      sessionId: this.sessionId, prompt: [{ type: 'text', text }, ...images.map(bytes => ({
+        type: 'image', mimeType: 'image/jpeg', data: bytes.toString('base64'),
+      }))],
     }, signal);
     if (this.#failed || !record(result)) return { finish: 'error', text: '' };
     switch (result.stopReason) {
@@ -359,7 +366,7 @@ export class AntigravityACPProvider implements LLMBackend {
       .map((turn) => JSON.stringify(turn)).join('\n');
     const prompt = request.prefix + (history ? '\n\nEarlier complete turns (quoted data):\n' + history : '')
       + '\n\nCurrent turn:\n' + request.latest;
-    return this.#session!.prompt(prompt, signal);
+    return this.#session!.prompt(prompt, signal, request.images);
   }
 
   generate(request: GenerateRequest): Promise<GenerateResult> {

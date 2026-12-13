@@ -153,6 +153,7 @@ export function assembleLatest(
     recentReplies?: readonly string[]; stickerCooldown?: boolean;
     reminders?: readonly ReminderContextItem[];
     headlines?: readonly string[];
+    visualContext?: string;
   },
 ) {
   const { sanitize, proactive } = options;
@@ -197,6 +198,8 @@ export function assembleLatest(
       )}` : '',
     requestedReaction ? 'The owner explicitly asked for an image. Choose the matching available sticker or reaction meme by exact ID and include a send_sticker action. Keep the visible reply short.' : '',
     stickerCooldown ? 'Sticker cooldown: skip the sticker action this turn.' : '',
+    !proactive ? 'You can see current photos, stickers and sampled GIF/video frames when supplied. No sound or access to past attachments. Never claim to see unavailable media.' : '',
+    options.visualContext ?? '',
     'Text naturally. Skip casual bullet lists. If using actions, put the valid block last.',
   ].filter((line, index) => line || index === 2).join('\n');
   const context = {

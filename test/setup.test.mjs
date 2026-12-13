@@ -476,7 +476,7 @@ test('unsupported media, missing engine and long text get feedback, and captions
       adapter.onEvent(direct(adapter, 'Can you reply?', 'missing'));
       adapter.onEvent(direct(adapter, 'x'.repeat(8193), 'long'));
       assert.deepEqual(captures.sends.slice(1).map(({ text }) => text), [
-        'I can only see text messages right now—tell me in words what you sent?',
+        'I can’t open this attachment. Try a photo, GIF, sticker or short video.',
         'Open your local Gemini-chan setup page and save an AI engine first.',
         'That message is too long. Please split it into shorter messages.',
       ]);
@@ -570,3 +570,45 @@ test('a full chat queue gives a rate-limited busy reply without processing the o
       assert.equal(generated, 32);
     } finally { release(); }
   });
+
+test('only paired DM visuals are decoded, once, and no bytes survive the turn', async t => {
+  const { service, captures, dir } = await setup(t);
+  await service.setEngine('gemini-api', fixtureModel, ENGINE_KEY);
+  await service.setBot('telegram', BOT_KEY);
+  const adapter = captures.adapters.at(-1);
+  let loads = 0;
+  const media = [{ kind: 'image', async load(signal) {
+    signal.throwIfAborted();
+    loads++;
+    return readFileSync(new URL('../characters/gemini-chan/avatar.jpg', import.meta.url));
+  }}];
+  const send = (id, text, user, items = media) => adapter.onEvent({
+    ...direct(adapter, text, id, user), media: items, hasMedia: true,
+  });
+  send('unpaired', service.status().pairing.pin);
+  assert.equal(service.status().owner, undefined);
+  await service.manual('456789');
+  send('not-owner', '', '777777');
+  send('photo', '');
+  send('photo', '');
+  send('caption', 'What is this?');
+  send('unavailable', '', undefined, [{kind: 'video', async load() { throw new Error(TELEGRAM_URL); }}]);
+  adapter.onEvent(direct(adapter, 'And now?', 'after'));
+  await service.readProfile('USER.md');
+  assert.equal(loads, 2);
+  assert.equal(captures.requests.length, 4);
+  const [photo, caption, unavailable, after] = captures.requests;
+  assert.equal(photo.images.length, 1);
+  assert.equal(photo.images[0].readUInt16BE(0), 0xffd8);
+  assert.match(photo.latest, /image \(1 frame\)/);
+  assert.match(caption.latest, /What is this/);
+  assert.equal(caption.images.length, 1);
+  assert.match(unavailable.latest, /video \(unavailable\)/);
+  assert.equal(unavailable.images, undefined);
+  assert.equal(after.images, undefined);
+  assert.ok(!JSON.stringify([captures.logs, unavailable, after]).includes(TELEGRAM_URL));
+  const db = new DatabaseSync(join(dir, 'profiles', 'gemini-chan', 'sessions.sqlite'));
+  try {
+    assert.equal(db.prepare("SELECT user_text FROM turns WHERE event_id='photo'").get().user_text, '[Attachment: image (1 frame)]');
+  } finally { db.close(); }
+});

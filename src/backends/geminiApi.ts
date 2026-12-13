@@ -28,7 +28,9 @@ export class GeminiAPIProvider implements LLMBackend {
         { role: 'user', parts: [{ text: user }] },
         { role: 'model', parts: [{ text: assistant }] },
       ]);
-      contents.push({ role: 'user', parts: [{ text: request.latest }] });
+      contents.push({ role: 'user', parts: [{ text: request.latest }, ...(request.images ?? []).map(bytes => ({
+        inlineData: { mimeType: 'image/jpeg', data: bytes.toString('base64') },
+      }))] });
       const deadline = AbortSignal.timeout(90_000);
       const response = await this.#client.models.generateContent({
         model: this.model,

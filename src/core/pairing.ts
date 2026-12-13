@@ -19,6 +19,7 @@ interface PairingRow {
 }
 
 export function pairingPin(event: DirectEvent): string | undefined {
+  if (event.hasMedia || event.media?.length) return;
   if (/^\d{6}$/.test(event.text)) return event.text;
   if (event.platform === 'telegram') return /^\/start(?:@[A-Za-z0-9_]+)?\s+(\d{6})$/.exec(event.text)?.[1];
 }

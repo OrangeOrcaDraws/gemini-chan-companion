@@ -13,8 +13,10 @@
   },
   "dependencies": {
     "@google/genai": "3.8.0",
+    "@lottiefiles/dotlottie-web": "0.83.2",
     "discord.js": "14.28.1",
-    "grammy": "1.48.0"
+    "grammy": "1.48.0",
+    "sharp": "0.35.6"
   },
   "devDependencies": {
     "@types/node": "22.20.7",

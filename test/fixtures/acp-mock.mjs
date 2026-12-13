@@ -56,6 +56,7 @@ for await (const line of lines) {
     assert.equal(message.params.protocolVersion, 1);
     assert.deepEqual(message.params.clientCapabilities, {});
     send({ id: message.id, result: { protocolVersion: 1,
+      agentCapabilities: { promptCapabilities: { image: mode === "visual" } },
       agentInfo: { version: mode === 'version' ? '9.9.9' : mode.startsWith('model') ? '1.5.28' : '1.5.27' } } });
   } else if (message.method === 'session/new') {
     assert.equal(message.params.cwd, process.cwd());
@@ -83,6 +84,14 @@ for await (const line of lines) {
     assert.equal(message.params.prompt[0].type, 'text');
     const prompt = message.params.prompt[0].text;
     log({ method: message.method, prompt, sessionId: id });
+    if (mode === 'visual') {
+      assert.deepEqual(message.params.prompt.slice(1), prompt.endsWith('photos')
+        ? ['one', 'two'].map(data => ({ type: 'image', mimeType: 'image/jpeg', data: Buffer.from(data).toString('base64') }))
+        : []);
+      send(update('OK'));
+      send({ id: message.id, result: { stopReason: 'end_turn' } });
+      continue;
+    }
     if (mode === 'dream') {
       send(update('NO_CHANGES'));
       send({ id: message.id, result: { stopReason: 'end_turn' } });

@@ -17,6 +17,8 @@ export interface GenerateRequest {
   prefix: string;
   history: readonly HistoryTurn[];
   latest: string;
+  /** Current turn only. Never serialize into conversation history. */
+  images?: readonly Buffer[];
   turnId: string;
   sessionId: string;
   signal?: AbortSignal;

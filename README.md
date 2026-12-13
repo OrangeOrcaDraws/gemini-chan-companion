@@ -12,6 +12,7 @@ Chat with Gemini-chan in **Telegram or Discord**. She keeps a notebook on your c
 
 - **Memory you can edit.** Read her diary, correct a detail, or see what she kept after a night of “Dreaming.”
 - **She can text first.** Ask her to remind you about something, or let her bring up an unfinished conversation on her own.
+- **Photos, GIFs, stickers and videos.** Send them in a private chat, with or without a caption. [See how media works](#sharing-media).
 - **48 reactions.** 18 stickers, 24 everyday expressions and 6 meme scenes. Most conversations work just fine with words.
 - **Two engines.** Use your signed-in Antigravity CLI or provide a Gemini API key. Keep your computer awake, online and running the app to receive messages.
 
@@ -85,6 +86,14 @@ The service starts at sign-in and runs without an open terminal. To reopen the w
 Messages she initiates use your computer’s time zone, stay quiet between 11 p.m. and 8 a.m., and compose context-aware messages from recent chat and diary entries (with automatic fallback to local templates). After two unanswered messages, Gemini-chan waits 48 hours; a new message from you resets the pause. Reminders are stored in SQLite and checked every minute while the app runs. Sleep, outages or model delays can delay or prevent delivery. Nightly idle "Dreaming" consolidates and deduplicates `MEMORY.md`, `DIARY.md`, and `VOICE.md` without modifying core `SOUL.md` (stop the running app before using `gemini-chan-companion dream --backend acp` manually).
 
 **Read-only RSS headlines** are off by default. If enabled in Engine Settings, the app fetches up to six titles from Hacker News and BBC Technology on demand for replies and messages she initiates. It caches results for one hour. The titles are untrusted external text and can increase model input usage. There is no separate model call to fetch them or scheduled daily news digest.
+
+## Sharing media
+
+Send a photo, GIF, sticker or short video in your paired Telegram or Discord DM. You can ask a question in the caption or let Gemini-chan react. Companion reads up to four supported attachments per message, up to 20 MiB each. Telegram albums can arrive as separate messages. Upload the file directly if a GIF link has no Discord preview.
+
+Companion sends still images or up to four sampled frames per animation or video to the selected model. Brief events can be missed. Audio is not sent. The model receives those images only on that turn. Local chat history keeps the caption, an attachment label and the reply, which may describe the image. Avoid sharing sensitive media. Visual input can consume extra quota. Send reminders or instructions to change notes in a separate text message.
+
+Install **FFmpeg** with ffprobe (both must support the fd protocol) for animated PNGs, videos and video-based animations such as Telegram GIFs and WebM stickers. Use an up-to-date build from your package manager or [FFmpeg downloads](https://ffmpeg.org/download.html). Make sure the background service can find it on PATH and restart Companion after installation.
 
 ## What stays on your computer
 

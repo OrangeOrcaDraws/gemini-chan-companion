@@ -17,11 +17,20 @@ export interface OwnerRoute extends DirectRoute {
   generation: number;
 }
 
+export type IncomingMediaKind = 'image' | 'animation' | 'video' | 'sticker' | 'lottie';
+
+export interface IncomingMedia {
+  kind: IncomingMediaKind;
+  // Call only after authorizing the current owner. Incoming events perform no downloads.
+  load: (signal: AbortSignal) => Promise<Buffer>;
+}
+
 // Adapters only emit events after validating the platform's 1:1 DM metadata.
 export interface DirectEvent extends DirectRoute {
   eventId: string;
   text: string;
   hasMedia?: boolean;
+  media?: IncomingMedia[];
   receivedAt: number;
   sentAt?: number;
 }

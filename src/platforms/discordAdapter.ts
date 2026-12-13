@@ -1,11 +1,15 @@
 import {
-  ChannelType, Client, type ClientOptions, Events, GatewayIntentBits, type Message, Partials,
+  type APIEmbed, ChannelType, Client, type ClientOptions, Events, GatewayIntentBits, type Message,
+  Partials, type RESTGetAPIChannelMessageResult, Routes, StickerFormatType,
 } from 'discord.js';
 import type { DatabaseSync } from 'node:sqlite';
+import { setTimeout as delay } from 'node:timers/promises';
 import { sha256 } from '../core/text.js';
 import { reconcileAssets, StickerSyncError } from './assetSync.js';
+import { checkMediaSize, downloadMedia, lazyMedia, MAX_MEDIA_ITEMS, mediaKind } from './mediaDownload.js';
 import {
-  type AdapterOptions, type BotIdentity, type DirectEvent, type MemeAsset, type OwnerRoute, type StickerAsset,
+  type AdapterOptions, type BotIdentity, type DirectEvent, type IncomingMedia, type MemeAsset, type OwnerRoute,
+  type StickerAsset,
   PlatformError, splitText, validUserId,
 } from './types.js';
 
@@ -30,6 +34,67 @@ function disallowedIntents(error: unknown): boolean {
 }
 
 const emojiName = (id: string, hash: string) => `gc_${sha256(id).slice(0, 8)}_${hash.slice(0, 20)}`;
+
+function attachmentUrl(value?: string): URL | undefined {
+  const url = typeof value === 'string' ? URL.parse(value) : null;
+  if (!url || url.username || url.password) return;
+  if (url.origin === 'https://cdn.discordapp.com' || url.origin === 'https://media.discordapp.net') {
+    if (/^\/attachments\/\d+\/\d+\/[^/]+$/.test(url.pathname)) return url;
+  }
+}
+
+function gifProxy(embeds: readonly APIEmbed[]): URL | undefined {
+  for (const embed of embeds) {
+    if (embed.type !== 'gifv') continue;
+    for (const value of [embed.video?.proxy_url, embed.image?.proxy_url, embed.thumbnail?.proxy_url]) {
+      const url = typeof value === 'string' ? URL.parse(value) : null;
+      if (url?.origin === 'https://media.discordapp.net' && !url.username && !url.password
+        && url.pathname.startsWith('/external/')) return url;
+    }
+  }
+}
+
+function discordMedia(message: Message, client: Client): IncomingMedia[] {
+  const media: IncomingMedia[] = [];
+  for (const item of message.attachments?.values() ?? []) {
+    const url = attachmentUrl(item.url);
+    const kind = mediaKind(item.contentType, item.name);
+    if (!url || !kind) continue;
+    media.push(lazyMedia(kind, async (signal) => {
+      checkMediaSize(item.size);
+      return downloadMedia(url, signal);
+    }));
+    if (media.length === MAX_MEDIA_ITEMS) return media;
+  }
+  for (const sticker of message.stickers?.values() ?? []) {
+    if (typeof sticker.id !== 'string' || !validUserId('discord', sticker.id)) continue;
+    const url = sticker.format === StickerFormatType.GIF
+      ? `https://media.discordapp.net/stickers/${sticker.id}.gif`
+      : sticker.format === StickerFormatType.Lottie
+        ? `https://cdn.discordapp.com/stickers/${sticker.id}.json`
+        : `https://cdn.discordapp.com/stickers/${sticker.id}.png`;
+    media.push(lazyMedia(sticker.format === StickerFormatType.Lottie ? 'lottie' : 'sticker',
+      (signal) => downloadMedia(new URL(url), signal)));
+    if (media.length === MAX_MEDIA_ITEMS) return media;
+  }
+  const proxy = gifProxy((message.embeds ?? []).map((embed) => embed.data));
+  if (proxy) {
+    media.push(lazyMedia('animation', (signal) => downloadMedia(proxy, signal)));
+  } else if (!media.length && /^<?https:\/\/(?:tenor\.com\/view\/|giphy\.com\/gifs\/)[^\s<>]+>?$/i.test(message.content?.trim() ?? '')) {
+    media.push(lazyMedia('animation', async (signal) => {
+      // Discord may add picker embeds shortly after delivering the message itself.
+      for (const wait of [400, 800, 1500]) {
+        await delay(wait, undefined, { signal });
+        const messageData = await client.rest.get(Routes.channelMessage(message.channelId, message.id),
+          { signal }) as RESTGetAPIChannelMessageResult;
+        const url = gifProxy(messageData.embeds);
+        if (url) return downloadMedia(url, signal);
+      }
+      throw new Error('No Discord preview for this GIF.');
+    }));
+  }
+  return media;
+}
 
 export class DiscordAdapter {
   #client?: Client;
@@ -59,11 +124,12 @@ export class DiscordAdapter {
       if (this.#client !== client || !this.#identity || message.guildId || message.channel.type !== ChannelType.DM
         || message.author.bot || message.system || message.webhookId) return;
       const text = message.content ?? '';
-      const hasMedia = Boolean(message.attachments?.size || message.stickers?.size);
+      const media = discordMedia(message, client);
+      const hasMedia = Boolean(message.attachments?.size || message.stickers?.size || media.length);
       if (!text.trim() && !hasMedia) return;
       this.#onEvent?.({
         platform: 'discord', botId: this.#identity.botId, eventId: message.id,
-        senderId: message.author.id, dmId: message.channelId, text, hasMedia,
+        senderId: message.author.id, dmId: message.channelId, text, hasMedia, ...(media.length ? { media } : {}),
         receivedAt: Date.now(), sentAt: message.createdTimestamp,
       });
     });

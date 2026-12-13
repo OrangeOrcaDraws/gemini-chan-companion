@@ -334,3 +334,13 @@ test('manual dream uses the current pairing and redacts configured credentials',
   assert.match(prompt, /paired message \[redacted\]/);
   assert.ok(!prompt.includes(token));
 });
+
+test('ACP sends visual content only on the current turn when supported',
+  { skip: process.platform === 'win32' }, async (t) => {
+    const { provider } = fixture(t, 'visual');
+    try {
+      const images = ['one', 'two'].map(text => Buffer.from(text));
+      assert.equal((await provider.generate(request('photos', { images }))).text, 'OK');
+      assert.equal((await provider.generate(request('follow up'))).text, 'OK');
+    } finally { await provider.close(); }
+  });

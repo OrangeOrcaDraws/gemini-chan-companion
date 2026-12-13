@@ -341,3 +341,15 @@ test('casual Chinese single-line bubbles soften double-period cadence without al
     await engine.close();
   }
 });
+
+test('visual messages may trigger a reaction but cannot write to the notebook', async t => {
+  const { engine, profile, calls } = harness(dataDir(t), () => block([diary, sticker]));
+  try {
+    const visuals = { frames: [Buffer.from('image data')], summary: 'sticker (1 frame)' };
+    const response = await engine.turn({ ...turn('visual', ''), visuals });
+    assert.deepEqual(response.actions, [sticker]);
+    assert.deepEqual(calls[0].images, visuals.frames);
+    assert.equal(count(profile, 'effects'), 1);
+    assert.ok(!file(profile, 'DIARY.md').includes(diary.add[0]));
+  } finally { await engine.close(); }
+});

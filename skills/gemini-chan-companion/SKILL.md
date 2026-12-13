@@ -23,6 +23,8 @@ Use any available browser or Computer Use tool to handle the web steps—do not 
 
 Run `node --version` and require Node.js 22.14.0 or newer. Check whether the official `agy` CLI is on PATH. If using Antigravity, run `agy login --status`. If signed out, hand off the official `agy login` flow to the user. If the user chooses Gemini API mode, have them enter their key and click **Save** in the wizard. Use `doctor` for local diagnostics as needed.
 
+For videos, video-based GIFs and animated PNGs, check that both `ffmpeg -protocols` and `ffprobe -protocols` list `fd` on the service PATH. If missing, offer to install a current FFmpeg build. Text and still images can work without it. Explain that the selected AI engine receives photos or sampled frames when the owner sends media.
+
 ### 2. Start the wizard
 
 Use the installed `gemini-chan-companion setup` and keep it running through pairing. For a new install, use the versioned .tgz installer from [GitHub Releases](https://github.com/OrangeOrcaDraws/gemini-chan-companion/releases). Run `npm install -g ./gemini-chan-companion-VERSION.tgz` in the download folder, replacing VERSION with the actual archive version. From a cloned checkout, run `npm ci`, `npm run build`, then `node dist/cli/index.js setup`. Unbinding preserves the local notebook for the next paired account. Explain this before switching accounts and use a fresh data directory for a different person. Messages she sends first, reminders and memory consolidation can use model quota. Use the same CLI entry point for the remaining commands.

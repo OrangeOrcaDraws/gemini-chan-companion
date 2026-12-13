@@ -5,8 +5,10 @@ import type { Sticker, Update } from 'grammy/types';
 import type { DatabaseSync } from 'node:sqlite';
 import { sha256 } from '../core/text.js';
 import { reconcileAssets, TELEGRAM_STICKER_ERRORS, StickerSyncError } from './assetSync.js';
+import { checkMediaSize, downloadMedia, lazyMedia, mediaKind } from './mediaDownload.js';
 import {
-  type AdapterOptions, type BotIdentity, type DirectEvent, type MemeAsset, type OwnerRoute, type StickerAsset,
+  type AdapterOptions, type BotIdentity, type DirectEvent, type IncomingMedia, type IncomingMediaKind,
+  type MemeAsset, type OwnerRoute, type StickerAsset,
   PlatformError, validUserId,
 } from './types.js';
 
@@ -79,25 +81,46 @@ function telegramError(error: unknown): { code?: number; retry?: number; missing
   };
 }
 
-function telegramEvent(update: Update, botId: string): DirectEvent | undefined {
+type TelegramMediaFile = { file_id: string; file_size?: number };
+type TelegramMediaLoader = (kind: IncomingMediaKind, file: TelegramMediaFile) => IncomingMedia;
+
+function telegramEvent(update: Update, botId: string, load: TelegramMediaLoader): DirectEvent | undefined {
   const message = update.message;
   if (!message || message.chat.type !== 'private' || !message.from || message.from.is_bot
     || message.sender_chat || message.sender_business_bot || message.business_connection_id
-    || message.is_automatic_forward || message.via_bot
+    || message.is_automatic_forward || (message.via_bot && !message.animation)
     || message.from.id !== message.chat.id) return;
   const text = message.text ?? message.caption ?? '';
   const hasMedia = Boolean(message.photo || message.sticker || message.voice || message.video
     || message.document || message.audio || message.animation || message.video_note || message.contact
     || message.location || message.venue || message.poll || message.dice || message.paid_media);
   if (!text.trim() && !hasMedia) return;
+  const media: IncomingMedia[] = [];
+  const add = (kind: IncomingMediaKind, file: TelegramMediaFile | undefined) => {
+    if (typeof file?.file_id === 'string' && file.file_id.length > 0) media.push(load(kind, file));
+  };
+  if (message.photo?.length) {
+    const photo = message.photo.reduce((best, next) =>
+      next.width * next.height > best.width * best.height ? next : best);
+    add('image', photo);
+  }
+  if (message.sticker) add(message.sticker.is_animated ? 'lottie' : 'sticker', message.sticker);
+  if (message.animation) add('animation', message.animation);
+  else if (message.video || message.video_note) add('video', message.video ?? message.video_note);
+  else if (message.document) {
+    const kind = mediaKind(message.document.mime_type, message.document.file_name);
+    if (kind) add(kind, message.document);
+  }
   return {
     platform: 'telegram', botId, eventId: String(update.update_id), senderId: String(message.from.id),
-    dmId: String(message.chat.id), text, hasMedia, receivedAt: Date.now(), sentAt: message.date * 1000,
+    dmId: String(message.chat.id), text, hasMedia, ...(media.length ? { media } : {}),
+    receivedAt: Date.now(), sentAt: message.date * 1000,
   };
 }
 
 export class TelegramAdapter {
   readonly #api: Bot['api'];
+  readonly #token: string;
   readonly #abort = new AbortController();
   #polling?: Promise<void>;
   #identity?: BotIdentity;
@@ -108,6 +131,7 @@ export class TelegramAdapter {
   #packVersion?: string;
 
   constructor(token: string, readonly options: AdapterOptions, api?: Bot['api']) {
+    this.#token = token;
     const nativeFetch = (url: string | URL, init?: Record<string, unknown>) => {
       const { agent: _agent, compress: _compress, signal: raw, ...rest } = init ?? {};
       let signal: AbortSignal | undefined;
@@ -129,6 +153,20 @@ export class TelegramAdapter {
         fetch: nativeFetch as unknown as NonNullable<NonNullable<ConstructorParameters<typeof Bot>[1]>['client']>['fetch'],
       },
     }).api;
+  }
+
+  #media(kind: IncomingMediaKind, { file_id, file_size }: TelegramMediaFile): IncomingMedia {
+    return lazyMedia(kind, async (signal) => {
+      signal = AbortSignal.any([signal, this.#abort.signal]);
+      checkMediaSize(file_size);
+      const file = await this.#call((request) => this.#api.getFile(file_id, request), signal, 0);
+      checkMediaSize(file.file_size);
+      const path = file.file_path;
+      if (!path || !path.split('/').every((segment) =>
+        /^[\w.-]+$/.test(segment) && segment !== '.' && segment !== '..')
+        || !/^\d+:[\w-]+$/.test(this.#token)) throw new Error('Invalid Telegram file path.');
+      return downloadMedia(new URL(`https://api.telegram.org/file/bot${this.#token}/${path}`), signal);
+    });
   }
 
   async #call<T>(call: (signal: Parameters<Bot['api']['getMe']>[0]) => Promise<T>, cancel?: AbortSignal, maxRetries = 2): Promise<T> {
@@ -178,7 +216,7 @@ export class TelegramAdapter {
         }
         for (const update of result) {
           offset = update.update_id + 1;
-          const event = telegramEvent(update, botId);
+          const event = telegramEvent(update, botId, (kind, file) => this.#media(kind, file));
           if (event) onEvent(event);
         }
       } catch (error) {

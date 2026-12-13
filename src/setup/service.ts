@@ -3,6 +3,7 @@ import { AcpVersionError, AntigravityACPProvider } from '../backends/antigravity
 import { childEnvironment, resolveAgy } from '../backends/agyIsolation.mjs';
 import { GEMINI_MODELS, GeminiAPIProvider, validGeminiModel } from '../backends/geminiApi.js';
 import type { LLMBackend } from '../backends/types.js';
+import { prepareVisuals } from '../core/visualInput.js';
 import { CompanionEngine } from '../core/companionEngine.js';
 import { runDream, shouldDream } from '../core/dreamer.js';
 import { authorizeOwner, Pairing, pairingPin } from '../core/pairing.js';
@@ -832,7 +833,7 @@ export class CompanionService {
       this.#scheduler().ownerActivity(this.#binding(owner));
     } catch { this.#report('profile'); return; }
     const reply = (kind: string, text: string) => this.#feedback(adapter, owner, epoch, kind, event.eventId, text);
-    if (!event.text.trim()) reply('media', 'I can only see text messages right now—tell me in words what you sent?');
+    if (!event.text.trim() && !event.media?.length) reply('media', 'I can’t open this attachment. Try a photo, GIF, sticker or short video.');
     else if (Buffer.byteLength(event.text) > 8192) reply('long', 'That message is too long. Please split it into shorter messages.');
     else if (!this.#instance.settings().engine) reply('engine', 'Open your local Gemini-chan setup page and save an AI engine first.');
     else if (!queued && this.#queuedEvents >= 32) reply('busy', 'I have a full queue right now. Please try again in a moment.');
@@ -884,7 +885,9 @@ export class CompanionService {
       const abort = this.#activeTurn = new AbortController();
       try {
         const headlines = await this.#getHeadlines();
-        const result = await engine.turn({ turnId, eventId: event.eventId, text: event.text, hasMedia: event.hasMedia,
+        const visuals = event.media?.length ? await prepareVisuals(event.media, abort.signal) : undefined;
+        if (abort.signal.aborted || this.#epoch !== epoch || this.#adapter !== adapter) return;
+        const result = await engine.turn({ turnId, eventId: event.eventId, text: event.text, hasMedia: event.hasMedia, visuals,
           headlines, bindingGeneration: owner.generation, signal: abort.signal });
         if (result.finish === 'error') this.#report('backend');
         else if (result.finish === 'complete') {

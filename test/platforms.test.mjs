@@ -453,7 +453,8 @@ for (const label of ['Telegram', 'Discord']) {
     assert.deepEqual(logs, []);
   });
 
-  test(`${label} pairs with an avatar upload pending and retries after a failure`, { timeout: 3000 }, async (t) => {
+  // Windows starts PowerShell for each real DPAPI operation in this fixture.
+  test(`${label} pairs with an avatar upload pending and retries after a failure`, { timeout: process.platform === 'win32' ? 20_000 : 3000 }, async (t) => {
     const { api, create, logs, uploads } = avatarFixture(t, platform);
     const upload = api.state.uploadAvatar;
     const pending = Promise.withResolvers();

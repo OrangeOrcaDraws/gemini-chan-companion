@@ -13,7 +13,7 @@ if ! command -v node >/dev/null 2>&1 || ! command -v npm >/dev/null 2>&1 ||
 fi
 
 install_prefix="${GEMINI_CHAN_INSTALL_PREFIX:-$HOME/.local}"
-package="${1:-./gemini-chan-companion-0.1.1.tgz}"
+package="${1:-./gemini-chan-companion-0.1.2.tgz}"
 [ -f "$package" ] || { echo "Pass the downloaded release .tgz path, or run npm ci and npm pack first." >&2; exit 1; }
 npm install --global --prefix "$install_prefix" -- "$package"
 printf '\nTo enable the background service after pairing, stop setup with Ctrl+C and run:\n  "%s/bin/gemini-chan-companion" service install\n\n' "$install_prefix"

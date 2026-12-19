@@ -11,10 +11,12 @@ export const VERIFIED_AGY_VERSION = '1.5.27';
 /** @param {unknown} version */
 export function isSupportedAgyVersion(version) {
   if (typeof version !== 'string') return false;
-  const match = /^1\.5\.(0|[1-9]\d*)(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/.exec(version);
+  const match = /^1\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/.exec(version);
   if (!match || match[0] !== version) return false;
-  const patch = Number(match[1]);
-  return Number.isSafeInteger(patch) && patch >= 27;
+  const minor = Number(match[1]);
+  const patch = Number(match[2]);
+  return Number.isSafeInteger(minor) && Number.isSafeInteger(patch)
+    && (minor > 5 || (minor === 5 && patch >= 27));
 }
 const policy = {
   agentMode: '',

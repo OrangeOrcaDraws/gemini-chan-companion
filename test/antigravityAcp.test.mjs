@@ -185,9 +185,11 @@ test('the terminal displays a recovered ready turn once', (t) => {
   assert.doesNotMatch(restarted.stdout, /Gemini-chan>/);
 });
 
-test('only stable supported 1.5 builds pass the ACP version gate', () => {
-  for (const value of ['1.5.27', '1.5.28', '1.5.99+build.2']) assert.equal(isSupportedAgyVersion(value), true);
-  for (const value of ['1.5.26', '1.99.0', '1.5.28-rc.1', '1.5.028', '1.5.28\n', '2.0.0']) {
+test('only stable supported 1.x builds at or above 1.5.27 pass the ACP version gate', () => {
+  for (const value of ['1.5.27', '1.5.28', '1.5.99+build.2', '1.6.0', '1.6.1+build.1', '1.12.0']) {
+    assert.equal(isSupportedAgyVersion(value), true);
+  }
+  for (const value of ['1.4.99', '1.5.26', '1.5.28-rc.1', '1.6.0-rc.1', '1.5.028', '1.06.0', '1.5.28\n', '2.0.0']) {
     assert.equal(isSupportedAgyVersion(value), false);
   }
 });

@@ -32,14 +32,14 @@ Your agent opens the local wizard, handles the platform's setup screens, and pai
 
 ## Manual setup
 
-You’ll need Node.js 22.14 or newer and a bot token. Download `gemini-chan-companion-0.1.2.tgz` from this project's GitHub Releases. Open a terminal in the download folder and run the commands below in step 2. Use a dedicated bot so another integration cannot compete for its messages.
+You’ll need Node.js 22.14 or newer and a bot token. Download `gemini-chan-companion-0.1.3.tgz` from this project's GitHub Releases. Open a terminal in the download folder and run the commands below in step 2. Use a dedicated bot so another integration cannot compete for its messages.
 
 1. **Get a bot token.** For Telegram, use `/newbot` in [@BotFather](https://t.me/BotFather). For Discord, create an application named **Gemi-chan** in the [Discord Developer Portal](https://discord.com/developers/applications), open **Bot**, and click **Reset Token**. Discord may reject names containing “Gemini”.
 2. **Open setup.** Run the command below. The wizard opens in your browser from an interactive terminal. You can also open the printed link within five minutes. If Antigravity CLI is installed, the app selects it automatically. Otherwise, add a Gemini API key. Choose your chat platform and connect your bot.
 3. **Pair in a DM.** In Telegram, click **Open & Pair in 1 Click**, then tap **Start** in your new bot’s chat. In Discord, invite the bot to your private server, open its profile, and DM it the six-digit PIN. The official bot avatar syncs on connection, and all 18 original stickers sync in the background after pairing.
 
 ```sh
-npm install -g ./gemini-chan-companion-0.1.2.tgz
+npm install -g ./gemini-chan-companion-0.1.3.tgz
 gemini-chan-companion setup
 ```
 
@@ -60,7 +60,7 @@ Click **Install update** or **Later**. Later hides the banner for that version, 
 | Antigravity CLI | Google’s official `agy` CLI, signed in locally | Prefers `gemini-4-hydrogen-medium` (Hydrogen Medium, falls back to Low) |
 | Gemini API | A Gemini Developer API key from Google AI Studio | Defaults to `gemini-3.5-flash-lite`. Try `gemini-4-hydrogen` or enter another supported Gemini model ID |
 
-Antigravity mode starts the unmodified local `agy acp --stdio` client under the verified sandbox policy with a dedicated empty working directory. The app rejects tool permissions and accepts stable CLI releases in the 1.5 series from 1.5.27 onward. Your sign-in stays with the official CLI. Each turn uses a fresh ACP session with a limited local conversation history to keep late replies separate.
+Antigravity mode starts the unmodified local `agy acp --stdio` client under the verified sandbox policy with a dedicated empty working directory. The app rejects tool permissions and accepts stable CLI releases in the 1.x series from 1.5.27 onward. Your sign-in stays with the official CLI. Each turn uses a fresh ACP session with a limited local conversation history to keep late replies separate.
 
 Antigravity uses your [existing allowance](https://antigravity.google/docs/plans/) and requires no separate API key. Free accounts get a weekly quota. To save that quota, select Gemini API instead. Eligible Google AI Pro and Ultra members can [claim monthly Google Cloud credits](https://developers.google.com/profile/help/benefits) and apply them to the billing account linked to their API project. [Prepay accounts](https://aistudio.google.com/docs/billing#cloud-credits-prepay) need a positive prepaid balance. API usage may incur charges.
 
@@ -70,8 +70,8 @@ After pairing, stop setup with **Ctrl+C** and run `gemini-chan-companion start` 
 
 | OS | Install and open setup | Background service |
 | --- | --- | --- |
-| macOS or Linux | `sh scripts/install.sh ./gemini-chan-companion-0.1.2.tgz` | macOS LaunchAgent or Linux `systemd --user` |
-| Windows | `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install.ps1 ./gemini-chan-companion-0.1.2.tgz` | Task Scheduler at your sign-in, using your existing session |
+| macOS or Linux | `sh scripts/install.sh ./gemini-chan-companion-0.1.3.tgz` | macOS LaunchAgent or Linux `systemd --user` |
+| Windows | `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install.ps1 ./gemini-chan-companion-0.1.3.tgz` | Task Scheduler at your sign-in, using your existing session |
 
 The installers print the full command for enabling the background service after pairing. If your installation is on PATH, use these commands directly.
 

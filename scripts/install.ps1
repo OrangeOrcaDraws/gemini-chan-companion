@@ -1,5 +1,5 @@
 ﻿param(
-    [string]$Package = './gemini-chan-companion-0.1.2.tgz',
+    [string]$Package = './gemini-chan-companion-0.1.3.tgz',
     [string]$Prefix = (Join-Path $env:LOCALAPPDATA 'GeminiChan\npm')
 )
 

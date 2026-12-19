@@ -20,7 +20,7 @@ export function missingPlanModel(text: string): boolean {
 }
 
 export class AcpVersionError extends Error {
-  constructor() { super('Unsupported Antigravity CLI version. Use a stable 1.5 release at or above 1.5.27.'); }
+  constructor() { super('Unsupported Antigravity CLI version. Use a stable 1.x release at or above 1.5.27.'); }
 }
 
 const decoder = new TextDecoder('utf-8', { fatal: true });
@@ -194,7 +194,7 @@ class AcpSession {
     const init = await this.#request('initialize', {
       protocolVersion: 1,
       clientCapabilities: {},
-      clientInfo: { name: 'gemini-chan-companion', version: '0.1.2' },
+      clientInfo: { name: 'gemini-chan-companion', version: '0.1.3' },
     }, signal);
     if (!record(init) || init.protocolVersion !== 1 || !record(init.agentInfo)
       || !isSupportedAgyVersion(init.agentInfo.version)) throw new AcpVersionError();
